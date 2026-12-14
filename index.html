@@ -538,7 +538,8 @@ function startCard(){const el=$('scard');
   </div>`}
 // 打針後每月體重變化
 function monthCard(){const el=$('mcard'),recs=wRecs();if(!recs.length){el.hidden=true;return}
-  const st=PENS[0].s,today=iso(new Date()),r2=n=>Math.round(n*100)/100,sd=new Date(st+'T00:00:00');
+  if(!penList().length){el.hidden=true;return}
+  const st=penList()[0].s,today=iso(new Date()),r2=n=>Math.round(n*100)/100,sd=new Date(st+'T00:00:00');
   const near=k=>{let b=null,bd=1e18;recs.forEach(([x,v])=>{const dd=Math.abs(tms(x)-tms(k));if(dd<bd){bd=dd;b=[x,+v.w]}});return b&&bd<=3*DAYMS?b:null};
   const at=n=>{const d=new Date(sd);d.setMonth(d.getMonth()+n);return iso(d)};
   const lastR=recs[recs.length-1],rows=[];let prev=near(st);
