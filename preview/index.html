@@ -104,7 +104,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 <symbol id="mxDogSit" viewBox="0 0 100 100"><path d="M72 80 q18 -2 16 -18 q-2 -8 -8 -6 q4 8 -4 12 q-6 2 -6 8z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M28 74 q-2 -20 22 -22 q24 2 22 22 q2 8 -4 12 q0 8 -8 8 h-20 q-8 0 -8 -8 q-6 -4 -4 -12z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M44 70 q6 6 12 0" fill="none" stroke="#c9c2bc" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="40" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><ellipse cx="60" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><use href="#mxDog" x="13" y="6" width="74" height="74"/></symbol>
 <symbol id="mxHeart" viewBox="-10 -10 20 20"><path d="M0 -3 c-3 -6 -10 -2 -7 4 l7 7 l7 -7 c3 -6 -4 -10 -7 -4z" fill="#ED93B1"/></symbol>
 </defs></svg>
-<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-M）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
+<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-N）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
 <div id="login" hidden style="max-width:360px;margin:60px auto;padding:0 16px"><div class="card" id="lgCard"><b style="font-size:20px">🍽️ 飲食日記</b><p class="mu">請登入你的帳號（手機與電腦用同一組）</p><input id="lgE" type="email" autocomplete="username" placeholder="Email"><input id="lgP" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button class="pri" id="lgB" style="width:100%;margin-top:10px">登入</button><button id="lgF" type="button" style="width:100%;margin-top:8px;border:0;background:none;color:var(--ac)">忘記密碼？</button><div class="st" id="lgS"></div></div>
 <div class="card" id="pwBox" hidden><b style="font-size:18px">🔑 設定新密碼</b><p class="mu" id="pwHint">請輸入新密碼（至少 8 個字元），兩次要一樣。</p><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼"><input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" style="margin-top:8px"><button class="pri" id="pwB" style="width:100%;margin-top:10px">儲存密碼</button><div class="st" id="pwS"></div></div></div>
 <main id="app" hidden>
@@ -1151,8 +1151,14 @@ function waterCard(){const el=$('wtc');if(!el)return;const d=S.days[cur],ml=(d&&
   el.innerHTML=`<div class="row sp"><b>💧 喝水</b><span class="mu">${ml} / ${g} ml${ml>=g?' ✅':''}</span></div>
   <div class="trk" style="height:10px;margin:8px 0"><i style="width:${pct}%;background:#4aa8ff"></i></div>
   <div style="font-size:18px;letter-spacing:2px;min-height:24px">${'🥤'.repeat(Math.min(cups,16))}${cups>16?'…':''}</div>
-  <div class="row" style="margin-top:6px"><button class="wb" data-v="250" style="flex:1">＋1 杯 250</button><button class="wb" data-v="500" style="flex:1">＋500</button><button class="wb" data-v="-250">−250</button></div>`;
-  el.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const day=dayOf();day.water=Math.max(0,(+day.water||0)+ +b.dataset.v);pend++;saveDay().finally(()=>pend--);waterCard();weekRep()})}
+  <div class="row" style="margin-top:6px"><button class="wb" data-v="250" style="flex:1">＋1 杯 250</button><button class="wb" data-v="500" style="flex:1">＋500</button><button class="wb" data-v="-250">−250</button></div>
+  <div class="row" style="margin-top:6px"><input type="number" id="wtIn" step="10" min="0" placeholder="自己輸入 ml，例如 330" style="flex:1"><button id="wtAdd">＋ 加入</button><button id="wtSet">改成這個總量</button></div>`;
+  const setW=v=>{const day=dayOf();day.water=Math.max(0,Math.round(v));pend++;saveDay().finally(()=>pend--);waterCard();weekRep()};
+  el.querySelectorAll('.wb').forEach(b=>b.onclick=()=>setW((+dayOf().water||0)+ +b.dataset.v));
+  const iv=()=>{const v=parseFloat($('wtIn').value);if(!isFinite(v)||v<0||v>10000){toast('請輸入 0～10000 之間的 ml 數');return null}return v};
+  $('wtAdd').onclick=()=>{const v=iv();if(v==null)return;if(!v){toast('請輸入要加入的 ml 數');return}setW((+dayOf().water||0)+v);toast('已加入 '+Math.round(v)+' ml')};
+  $('wtSet').onclick=()=>{const v=iv();if(v==null)return;setW(v);toast('今天喝水改成 '+Math.round(v)+' ml')};
+  $('wtIn').onkeydown=e=>{if(e.key==='Enter')$('wtAdd').click()}}
 
 // ===== 吃夠提醒（增重／增肌）=====
 const SNK=[['牛奶或豆漿 1 杯（250ml）',150],['香蕉 1 根＋花生醬 1 大匙',200],['無調味堅果 1 小把（30g）',180],['全麥吐司夾蛋 1 份',250],['無糖優格＋燕麥 3 大匙',220],['蛋白飲＋香蕉',280],['地瓜 1 條（中）',180],['飯糰 1 個',200]];
