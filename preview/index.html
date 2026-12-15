@@ -104,7 +104,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 <symbol id="mxDogSit" viewBox="0 0 100 100"><path d="M72 80 q18 -2 16 -18 q-2 -8 -8 -6 q4 8 -4 12 q-6 2 -6 8z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M28 74 q-2 -20 22 -22 q24 2 22 22 q2 8 -4 12 q0 8 -8 8 h-20 q-8 0 -8 -8 q-6 -4 -4 -12z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M44 70 q6 6 12 0" fill="none" stroke="#c9c2bc" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="40" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><ellipse cx="60" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><use href="#mxDog" x="13" y="6" width="74" height="74"/></symbol>
 <symbol id="mxHeart" viewBox="-10 -10 20 20"><path d="M0 -3 c-3 -6 -10 -2 -7 4 l7 7 l7 -7 c3 -6 -4 -10 -7 -4z" fill="#ED93B1"/></symbol>
 </defs></svg>
-<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-N）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
+<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-O）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
 <div id="login" hidden style="max-width:360px;margin:60px auto;padding:0 16px"><div class="card" id="lgCard"><b style="font-size:20px">🍽️ 飲食日記</b><p class="mu">請登入你的帳號（手機與電腦用同一組）</p><input id="lgE" type="email" autocomplete="username" placeholder="Email"><input id="lgP" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button class="pri" id="lgB" style="width:100%;margin-top:10px">登入</button><button id="lgF" type="button" style="width:100%;margin-top:8px;border:0;background:none;color:var(--ac)">忘記密碼？</button><div class="st" id="lgS"></div></div>
 <div class="card" id="pwBox" hidden><b style="font-size:18px">🔑 設定新密碼</b><p class="mu" id="pwHint">請輸入新密碼（至少 8 個字元），兩次要一樣。</p><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼"><input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" style="margin-top:8px"><button class="pri" id="pwB" style="width:100%;margin-top:10px">儲存密碼</button><div class="st" id="pwS"></div></div></div>
 <main id="app" hidden>
@@ -120,11 +120,11 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
       </div>
       <div class="mac" id="mac"></div>
     </div>
-    <div class="card" id="eatc" hidden></div>
     <div class="card" id="wtc"></div>
     <div id="meals"></div>
     <div class="card"><button class="pri" id="sumBtn" style="width:100%">📝 今日總結與飲食建議</button><div id="sumOut"></div></div>
     <div class="card" id="wrep"></div>
+    <div class="card" id="eatc" hidden></div>
   </section>
 
   <section id="v2" hidden>
