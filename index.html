@@ -96,7 +96,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 <symbol id="mxDogSit" viewBox="0 0 100 100"><path d="M72 80 q18 -2 16 -18 q-2 -8 -8 -6 q4 8 -4 12 q-6 2 -6 8z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M28 74 q-2 -20 22 -22 q24 2 22 22 q2 8 -4 12 q0 8 -8 8 h-20 q-8 0 -8 -8 q-6 -4 -4 -12z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M44 70 q6 6 12 0" fill="none" stroke="#c9c2bc" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="40" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><ellipse cx="60" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><use href="#mxDog" x="13" y="6" width="74" height="74"/></symbol>
 <symbol id="mxHeart" viewBox="-10 -10 20 20"><path d="M0 -3 c-3 -6 -10 -2 -7 4 l7 7 l7 -7 c3 -6 -4 -10 -7 -4z" fill="#ED93B1"/></symbol>
 </defs></svg>
-<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
+<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-B）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
 <div id="login" hidden style="max-width:360px;margin:60px auto;padding:0 16px"><div class="card" id="lgCard"><b style="font-size:20px">🍽️ 飲食日記</b><p class="mu">請登入你的帳號（手機與電腦用同一組）</p><input id="lgE" type="email" autocomplete="username" placeholder="Email"><input id="lgP" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button class="pri" id="lgB" style="width:100%;margin-top:10px">登入</button><button id="lgF" type="button" style="width:100%;margin-top:8px;border:0;background:none;color:var(--ac)">忘記密碼？</button><div class="st" id="lgS"></div></div>
 <div class="card" id="pwBox" hidden><b style="font-size:18px">🔑 設定新密碼</b><p class="mu" id="pwHint">請輸入新密碼（至少 8 個字元），兩次要一樣。</p><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼"><input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" style="margin-top:8px"><button class="pri" id="pwB" style="width:100%;margin-top:10px">儲存密碼</button><div class="st" id="pwS"></div></div></div>
 <main id="app" hidden>
@@ -221,6 +221,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
     <label>語言<select id="sLang"><option value="tw">繁體中文（台灣用語）</option><option value="hk">繁體中文（香港用語）</option><option value="yue">粵語口語</option></select></label>
     <label>背景主題<select id="sTheme"><option value="orig">原本（綠色）</option><option value="pink">粉紅貓狗</option></select></label>
     <label>我的目標<select id="sMode"><option value="lose">減重</option><option value="gain">增重</option><option value="keep">維持</option><option value="muscle">增肌</option></select></label><label></label>
+    <label style="grid-column:1/-1">AI 總結的開頭招呼語（選填，可填多個，用「、」分隔，每次隨機選一個）<input id="sHi" maxlength="300" placeholder="例如：哈囉BB、Hello寶貝"></label>
     <label>起點日期<input type="date" id="sSd"></label><label>當時體重 kg<input type="number" step="0.1" id="sSw" placeholder="例如 80"></label>
   </div>
   <div class="row" style="margin:8px 0 14px;flex-wrap:wrap"><button id="pvChk" type="button">🔒 隱私檢查</button><span class="mu" id="pvRes" style="flex:1"></span></div>
@@ -379,7 +380,7 @@ const saveDay=()=>wr('d_'+cur,dayOf());
   C=db.collection('data/users/'+await user.id());
   C.onSnapshot(snap=>{
     snap.docs.forEach(d=>{const raw=d.data(),id=d.id;if(!raw)return;const x=JSON.parse(JSON.stringify(raw));
-      if(id==='settings'){S.targets=x.targets||S.targets;S.profile=x.profile||{};S.lang=x.lang||'tw';S.mode=x.mode||'lose';S.theme=x.theme||'orig';S.start=x.start||null;applyLook()}else if(id==='fit')S.fit=Object.assign({custom:[],tpl:[]},x)
+      if(id==='settings'){S.targets=x.targets||S.targets;S.profile=x.profile||{};S.lang=x.lang||'tw';S.mode=x.mode||'lose';S.hi=x.hi||'';S.theme=x.theme||'orig';S.start=x.start||null;applyLook()}else if(id==='fit')S.fit=Object.assign({custom:[],tpl:[]},x)
       else if(id==='lib')S.lib=x.items||[];else if(id==='fav'){S.fav=x.items||[];S.favOk=1}else if(id==='med')S.med=x;else if(id==='private'){S.priv=x;try{NOEAT=x.noeat?new RegExp(x.noeat):/(?!)/}catch(e){NOEAT=/(?!)/}}else if(id==='goal')S.goal=x;
       else if(id.startsWith('d_')){if(pend&&id==='d_'+cur)return;S.days[id.slice(2)]=Object.assign({m:{b:[],l:[],d:[],s:[],n:[]},w:null},x)}});
     $('msg').hidden=true;$('app').hidden=false;render();if($('add').open)renderFavs();
@@ -622,13 +623,14 @@ ${L.join('\n')}
 【今天運動】${EX.length?EX.join('；')+'（合計消耗約 '+R(exKcal(cur))+' kcal；每日目標不因運動增加，'+(UPG()?'但增重要注意運動後吃夠':'運動消耗是額外的熱量缺口')+'）':'無'}
 【近 14 天體重】${ws||'無'}
 請依序輸出（純文字，不要用 Markdown 符號如 # 或 **，每段開頭用一個 emoji，段落間空一行，全文 350 字內）：
-1. 今天整體評價（一兩句，點出做得好與最需要注意的一件事）
+${S._hiPick?'全文第一句一定要用「'+S._hiPick.replace(/[`$\\]/g,'')+'」開頭打招呼（照寫，不要改字），接著再進入內容。\n':''}1. 今天整體評價（一兩句，點出做得好與最需要注意的一件事）
 2. 逐項檢查：熱量、蛋白質、脂肪、鈉，各用一句話，說明與目標的差距；有運動的話，用一句話說明今天運動與飲食的搭配（例如重訓日蛋白質夠不夠）
 3. 具體問題：點名今天哪一餐或哪個食物造成，並說明原因
 4. 明天的飲食搭配：給早餐、午餐、晚餐、點心的具體建議（只用不在忌口名單中的常見${S.lang==='tw'||!S.lang?'台灣':'香港'}食材，要給份量）
 語氣像朋友，不要說教，不要誇大，不確定的就說不確定。`;
-  return{prompt,n:L.length,sig:cur+'|'+L.join('|')+'|'+EX.join('|')+'|'+(S.lang||'')}}
-async function runAI(){const box=$('sumOut'),D=sumData();if(!D.n)return;aiBusy=true;box.innerHTML='<div class="mu" style="margin-top:10px">AI 分析中…</div>';
+  return{prompt,n:L.length,sig:cur+'|'+L.join('|')+'|'+EX.join('|')+'|'+(S.lang||'')+'|'+(S.hi||'')}}
+const hiList=()=>String(S.hi||'').split(/[、,，;；\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,30));
+async function runAI(){{const L=hiList();S._hiPick=L.length?L[Math.floor(Math.random()*L.length)]:''}const box=$('sumOut'),D=sumData();if(!D.n)return;aiBusy=true;box.innerHTML='<div class="mu" style="margin-top:10px">AI 分析中…</div>';
   try{const sample=await claude.use('sample');if(!sample)throw {code:'none'};
     const r=await sample(D.prompt,{modelTier:'default',cache:false});
     aiSum={sig:D.sig,text:String(r.text||'').trim()}}
@@ -1093,7 +1095,7 @@ function applyLook(){const l=S.lang||'tw',t=S.theme||'orig';try{localStorage.set
 try{const c=JSON.parse(localStorage.getItem('fd_look')||'null');if(c){document.documentElement.dataset.look=c.t;LOOKED=c.l||'tw';if(LOOKED!=='tw')setLang(LOOKED)}}catch(_){}
 
 // settings
-$('setBtn').onclick=()=>{const t=S.targets,P=S.profile;$('sLang').value=S.lang||'tw';$('sMode').value=MD();$('sTheme').value=S.theme||'orig';$('sSd').value=(S.start&&S.start.d)||'';$('sSw').value=(S.start&&S.start.w)||'';$('pvRes').textContent='';__fd.email().then(e=>{$('meEmail').textContent=e?'登入帳號：'+e:''});['Sex','Age','H','W','Act','Goal'].forEach(k=>{if(P[k]!=null)$('p'+k).value=P[k]});
+$('setBtn').onclick=()=>{const t=S.targets,P=S.profile;$('sLang').value=S.lang||'tw';$('sMode').value=MD();$('sHi').value=S.hi||'';$('sTheme').value=S.theme||'orig';$('sSd').value=(S.start&&S.start.d)||'';$('sSw').value=(S.start&&S.start.w)||'';$('pvRes').textContent='';__fd.email().then(e=>{$('meEmail').textContent=e?'登入帳號：'+e:''});['Sex','Age','H','W','Act','Goal'].forEach(k=>{if(P[k]!=null)$('p'+k).value=P[k]});
   $('tK').value=t.kcal;$('tP').value=t.p;$('tC').value=t.c;$('tF').value=t.f;$('tNa').value=t.na||2400;$('dlg').showModal()};
 $('dX').onclick=()=>$('dlg').close();
 $('calc').onclick=()=>{const w=+$('pW').value,h=+$('pH').value,a=+$('pAge').value,bmr=10*w+6.25*h-5*a+($('pSex').value==='m'?5:-161),
@@ -1101,8 +1103,8 @@ $('calc').onclick=()=>{const w=+$('pW').value,h=+$('pH').value,a=+$('pAge').valu
   $('tK').value=kcal;$('tP').value=p;$('tF').value=f;$('tC').value=Math.max(0,Math.round((kcal-p*4-f*9)/4))};
 $('dS').onclick=()=>{S.targets={kcal:num($('tK').value),p:num($('tP').value),c:num($('tC').value),f:num($('tF').value),fi:0,na:num($('tNa').value)||2400};
   S.profile={Sex:$('pSex').value,Age:$('pAge').value,H:$('pH').value,W:$('pW').value,Act:$('pAct').value,Goal:$('pGoal').value};
-  S.lang=$('sLang').value;S.theme=$('sTheme').value;S.mode=$('sMode').value;{const d=$('sSd').value,w=num($('sSw').value);S.start=d&&w>0?{d,w}:null}
-  wr('settings',{targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode});applyLook();$('dlg').close();render()};
+  S.lang=$('sLang').value;S.theme=$('sTheme').value;S.mode=$('sMode').value;S.hi=$('sHi').value.trim().slice(0,300);{const d=$('sSd').value,w=num($('sSw').value);S.start=d&&w>0?{d,w}:null}
+  wr('settings',{targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode,hi:S.hi});applyLook();$('dlg').close();render()};
 $('sTheme').onchange=()=>{const o=S.theme;S.theme=$('sTheme').value;applyLook();S.theme=o};
 $('pvChk').onclick=async()=>{$('pvRes').textContent='檢查中…';const r=await __fd.privacyCheck();$('pvRes').innerHTML=r.ok?'<span style="color:var(--ac);font-weight:600">✅ 通過：這個帳號看不到任何其他人的資料。</span>':'<span style="color:var(--rd);font-weight:600">⚠️ 沒通過：讀得到別人的資料，請先不要分享，並告訴 Claude。</span>'};
 
