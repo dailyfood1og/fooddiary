@@ -96,7 +96,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 <symbol id="mxDogSit" viewBox="0 0 100 100"><path d="M72 80 q18 -2 16 -18 q-2 -8 -8 -6 q4 8 -4 12 q-6 2 -6 8z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M28 74 q-2 -20 22 -22 q24 2 22 22 q2 8 -4 12 q0 8 -8 8 h-20 q-8 0 -8 -8 q-6 -4 -4 -12z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M44 70 q6 6 12 0" fill="none" stroke="#c9c2bc" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="40" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><ellipse cx="60" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><use href="#mxDog" x="13" y="6" width="74" height="74"/></symbol>
 <symbol id="mxHeart" viewBox="-10 -10 20 20"><path d="M0 -3 c-3 -6 -10 -2 -7 4 l7 7 l7 -7 c3 -6 -4 -10 -7 -4z" fill="#ED93B1"/></symbol>
 </defs></svg>
-<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-B）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
+<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-C）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
 <div id="login" hidden style="max-width:360px;margin:60px auto;padding:0 16px"><div class="card" id="lgCard"><b style="font-size:20px">🍽️ 飲食日記</b><p class="mu">請登入你的帳號（手機與電腦用同一組）</p><input id="lgE" type="email" autocomplete="username" placeholder="Email"><input id="lgP" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button class="pri" id="lgB" style="width:100%;margin-top:10px">登入</button><button id="lgF" type="button" style="width:100%;margin-top:8px;border:0;background:none;color:var(--ac)">忘記密碼？</button><div class="st" id="lgS"></div></div>
 <div class="card" id="pwBox" hidden><b style="font-size:18px">🔑 設定新密碼</b><p class="mu" id="pwHint">請輸入新密碼（至少 8 個字元），兩次要一樣。</p><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼"><input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" style="margin-top:8px"><button class="pri" id="pwB" style="width:100%;margin-top:10px">儲存密碼</button><div class="st" id="pwS"></div></div></div>
 <main id="app" hidden>
@@ -199,7 +199,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   <div class="row" style="margin:6px 0"><input id="exN" placeholder="項目名稱（可自行輸入）"><select id="exPart" style="width:auto"></select></div>
   <div class="mu" id="exLast" style="margin-bottom:6px"></div>
   <div id="exAero" class="g">
-    <label>時間（分鐘）<input type="number" step="1" id="exMin"></label><label>消耗 kcal<input type="number" step="1" id="exKcal"></label>
+    <label>時間（分鐘）<input type="number" step="1" id="exMin"></label><label>消耗 kcal（有手錶/iPhone 數字就填）<input type="number" step="1" id="exKcal"></label>
     <label class="tm">坡度 %<input type="number" step="0.5" id="exInc"></label><label class="tm">速度 km/h<input type="number" step="0.1" id="exSpd"></label>
     <label>次數（選填）<input type="number" step="1" id="exReps"></label><label>組數（選填）<input type="number" step="1" id="exSets"></label>
   </div>
@@ -207,7 +207,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
     <div class="mu" style="display:grid;grid-template-columns:40px 1fr 1fr 32px;gap:6px;font-size:12px"><span>組</span><span>重量 kg</span><span>次數</span><span></span></div>
     <div id="setRows"></div>
     <button class="addb" id="setAdd">＋ 再加一組（沿用上一組）</button>
-    <div class="g" style="margin-top:8px"><label>時間（分鐘，選填）<input type="number" step="1" id="exMin2"></label><label>消耗 kcal（選填）<input type="number" step="1" id="exKcal2"></label></div>
+    <div class="g" style="margin-top:8px"><label>時間（分鐘，選填）<input type="number" step="1" id="exMin2"></label><label>消耗 kcal（有手錶/iPhone 數字就填）<input type="number" step="1" id="exKcal2"></label></div>
   </div>
   <label class="mu" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px"><input type="checkbox" id="exKeep" style="width:auto">把這個項目加進我的自訂清單</label>
   <div class="row" style="margin-top:10px"><button id="exDel" hidden style="color:var(--rd)">刪除</button><button id="exOk" class="pri" style="flex:1">儲存</button></div>
@@ -612,7 +612,7 @@ let sumOn=false;
 let aiSum=null,aiBusy=false;
 function sumData(){const d=dayOf(),T=Object.assign({na:2400},S.targets),tot={kcal:0,p:0,c:0,f:0,na:0},L=[];
   MEALS.forEach(([m,nm])=>{(d.m[m]||[]).forEach(e=>{['kcal','p','c','f','na'].forEach(x=>tot[x]+=+e[x]||0);L.push(nm+'：'+e.name+(e.amt?'（'+e.amt+'）':'')+' '+Math.round(+e.kcal||0)+'kcal 蛋白'+Math.round(+e.p||0)+'g 碳水'+Math.round(+e.c||0)+'g 脂肪'+Math.round(+e.f||0)+'g 鈉'+Math.round(+e.na||0)+'mg')})});
-  const EX=exOf(cur).map(e=>(e.type==='str'?'重訓':'有氧')+'：'+e.name+' '+exDesc(e)+(e.kcal?' 消耗'+Math.round(e.kcal)+'kcal':''));
+  const EX=exOf(cur).map(e=>(e.type==='str'?'重訓':'有氧')+'：'+e.name+' '+exDesc(e)+(+e.kcal>0?' 消耗'+Math.round(e.kcal)+'kcal':kcalOf(e,cur)?' 消耗約'+kcalOf(e,cur)+'kcal（公式估算）':''));
   const R=x=>Math.round(x),ws=wRecs().slice(-14).map(([k,v])=>mdd(k)+' '+v.w).join('、'),gi=goalInfo(),P=S.profile||{};
   const prompt=`你是溫暖、務實的營養師與${MDN()}教練，請${aiLang()}替使用者寫「今日飲食總結與建議」。
 【使用者】${P.Sex==='m'?'男性':'女性'}，${P.Age||''} 歲，身高 ${P.H||''} cm，目前約 ${P.W||''} kg；${(S.priv&&S.priv.ai_profile)||''}${gi?'目標 '+gi.w+' kg（'+gi.date+'）。':''}${(S.priv&&S.priv.ai_diet)||''}
@@ -820,7 +820,16 @@ const STRL=[['深蹲','腿'],['硬舉','背'],['臥推','胸'],['划船','背'],
 const PARTS=['胸','背','腿','臀','肩','手臂','核心'];
 const fitD=()=>S.fit||(S.fit={custom:[],tpl:[]});
 const exOf=k=>{const d=S.days[k];return d&&Array.isArray(d.ex)?d.ex:[]};
-const exKcal=k=>exOf(k).reduce((a,e)=>a+(+e.kcal||0),0);
+const MET={'快走':4.3,'跑步':9.8,'飛輪':7,'橢圓機':5,'划船機':7,'游泳':6,'跳繩':11,'爬樓梯機':9,'有氧課程':6.5,'上坡走':6,'波比跳':8};
+function bwAt(k){const ks=Object.keys(S.days).filter(x=>x<=k&&S.days[x]&&+S.days[x].w>0).sort();if(ks.length)return +S.days[ks[ks.length-1]].w;const a=wRecs();if(a.length)return +a[0][1].w;return +(S.profile&&S.profile.W)||65}
+function estKcal(e,k){const bw=bwAt(k||cur);let min=+e.min||0;
+  if(e.type==='str'){if(!min)min=(e.sets||[]).length*2.5;return min?Math.round(5*bw*min/60):null}
+  if(!min&&+e.reps&&/跳繩/.test(e.name))min=+e.reps/120;if(!min)return null;
+  const spd=+e.spd||0,gr=(+e.inc||0)/100;
+  if(isTM(e.name)&&spd>0){const m=spd*1000/60,run=spd>=8||/跑/.test(e.name),vo2=run?0.2*m+0.9*m*gr+3.5:0.1*m+1.8*m*gr+3.5;return Math.round(vo2*bw/1000*5*min)}
+  const met=Object.keys(MET).find(x=>e.name.includes(x));return Math.round((met?MET[met]:5)*bw*min/60)}
+const kcalOf=(e,k)=>+e.kcal>0?+e.kcal:(estKcal(e,k)||0);
+const exKcal=k=>exOf(k).reduce((a,e)=>a+kcalOf(e,k),0);
 const isTM=n=>/坡|走|跑|跑步機/.test(n||'');
 const partOf=n=>{const c=fitD().custom.find(x=>x.name===n);if(c&&c.part)return c.part;const f=STRL.find(x=>x[0]===n);return f?f[1]:''};
 const setTxt=e=>(e.sets||[]).filter(x=>+x.reps||+x.kg).map(x=>+x.kg&&+x.reps?x.kg+'kg×'+x.reps:+x.kg?x.kg+'kg':(+x.reps||0)+' 下').join(' / ');
@@ -830,7 +839,7 @@ function lastOf(name,before){const ks=Object.keys(S.days).filter(k=>k<before).so
 function prMap(skipKey,skipIdx){const M={};Object.keys(S.days).forEach(k=>exOf(k).forEach((e,i)=>{if(e.type!=='str'||(k===skipKey&&i===skipIdx))return;(e.sets||[]).forEach(x=>{const kg=+x.kg||0;if(kg>0&&(!M[e.name]||kg>M[e.name].kg||(kg===M[e.name].kg&&(+x.reps||0)>M[e.name].reps)))M[e.name]={kg,reps:+x.reps||0,k}})}));return M}
 const monOf=k=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
 function weekStat(k){const m=monOf(k),days=[...Array(7)].map((_,i)=>addD(m,i));let dn=0,amin=0,kc=0,sets=0;const P={};PARTS.forEach(p=>P[p]=0);const prs=[];
-  days.forEach(x=>{const L=exOf(x);if(L.length)dn++;L.forEach(e=>{kc+=+e.kcal||0;if(e.type==='str'){const n=(e.sets||[]).length;sets+=n;const p=e.part||partOf(e.name);if(p)P[p]=(P[p]||0)+n}else amin+=+e.min||0})});
+  days.forEach(x=>{const L=exOf(x);if(L.length)dn++;L.forEach(e=>{kc+=kcalOf(e,x);if(e.type==='str'){const n=(e.sets||[]).length;sets+=n;const p=e.part||partOf(e.name);if(p)P[p]=(P[p]||0)+n}else amin+=+e.min||0})});
   return{m,days,dn,amin,kc,sets,P}}
 let exEdit=null,exType='aero';
 function fitRender(){
@@ -839,7 +848,7 @@ function fitRender(){
   L.forEach((e,i)=>{const w=document.createElement('div');w.className='sw';const r=document.createElement('div');r.className='ent';
     const ei=document.createElement('span');ei.className='ei';ei.textContent=e.type==='str'?'🏋️':'🏃';
     const a=document.createElement('div');a.style.flex='1';const n=document.createElement('div');n.textContent=e.name+(e.type==='str'&&(e.part||partOf(e.name))?'（'+(e.part||partOf(e.name))+'）':'');const sm=document.createElement('small');sm.textContent=exDesc(e);a.append(n,sm);
-    const kk=document.createElement('span');kk.className='k';kk.textContent=e.kcal?Math.round(e.kcal)+' kcal':'';
+    const kk=document.createElement('span');kk.className='k';{const ev=+e.kcal>0?null:estKcal(e,cur);kk.innerHTML=+e.kcal>0?Math.round(e.kcal)+' kcal':ev?'約 '+ev+' kcal<small style="display:block;text-align:right;font-weight:400">估算</small>':''}
     const x=document.createElement('button');x.className='del';x.textContent='刪除';x.onclick=()=>{L.splice(i,1);saveDay();render()};
     r.append(ei,a,kk);r.style.cursor='pointer';w.append(x,r);swipe(r,()=>exOpen(e.type,i));box.append(w)});
   const kc=exKcal(cur);$('exSum').textContent=kc?'消耗 '+Math.round(kc)+' kcal':'';
@@ -868,7 +877,7 @@ function chipList(){const c=fitD().custom.filter(x=>x.type===exType).map(x=>x.na
 function setRow(kg,reps){const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:40px 1fr 1fr 32px;gap:6px;align-items:center;margin-top:4px';
   r.innerHTML=`<span class="mu"></span><input type="number" step="0.5" class="sk" value="${kg??''}"><input type="number" step="1" class="sr" value="${reps??''}"><button class="x" type="button">✕</button>`;
   r.querySelector('button').onclick=()=>{r.remove();numSets()};$('setRows').append(r);numSets()}
-function numSets(){[...$('setRows').children].forEach((r,i)=>r.firstChild.textContent=i+1)}
+function numSets(){[...$('setRows').children].forEach((r,i)=>r.firstChild.textContent=i+1);if(typeof exEst==='function')try{exEst()}catch(_){}}
 function exShowType(){$('exTA').className=exType==='aero'?'on':'';$('exTS').className=exType==='str'?'on':'';$('exAero').hidden=exType!=='aero';$('exStr').hidden=exType!=='str';$('exPart').hidden=exType!=='str';
   $('exChips').innerHTML='';chipList().forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('exN').value=n;exPick()};$('exChips').append(b)});exPick()}
 function exPick(){const n=$('exN').value.trim();document.querySelectorAll('#exAero .tm').forEach(l=>l.hidden=!isTM(n));
@@ -884,10 +893,15 @@ function exOpen(type,i){exType=type;exEdit=i==null?null:{i};const e=i==null?null
   if(e){if(e.type==='str'){(e.sets||[]).forEach(x=>setRow(x.kg,x.reps));$('exMin2').value=e.min||'';$('exKcal2').value=e.kcal||'';if(e.part)$('exPart').value=e.part}
     else{$('exMin').value=e.min||'';$('exKcal').value=e.kcal||'';$('exInc').value=e.inc??'';$('exSpd').value=e.spd||'';$('exReps').value=e.reps||'';$('exSets').value=e.sets||''}}
   if(type==='str'&&!$('setRows').children.length)setRow();
-  exShowType();if(e&&e.part)$('exPart').value=e.part;$('exDlg').showModal()}
+  exShowType();if(e&&e.part)$('exPart').value=e.part;$('exKcal').placeholder='';$('exKcal2').placeholder='';exEst();$('exDlg').showModal()}
 $('exAddA').onclick=()=>exOpen('aero');$('exAddS').onclick=()=>exOpen('str');$('exX').onclick=()=>$('exDlg').close();
 $('exTA').onclick=()=>{exType='aero';exShowType()};$('exTS').onclick=()=>{exType='str';if(!$('setRows').children.length)setRow();exShowType()};
-$('exN').oninput=exPick;
+$('exN').oninput=()=>{exPick();exEst()};
+function exEst(){const n=$('exN').value.trim();if(!n)return;const nv=id=>parseFloat($(id).value)||0;let e;
+  if(exType==='str')e={type:'str',name:n,sets:[...$('setRows').children].filter(r=>r.querySelector('.sk').value||r.querySelector('.sr').value),min:nv('exMin2')};
+  else e={type:'aero',name:n,min:nv('exMin'),spd:nv('exSpd'),inc:nv('exInc'),reps:nv('exReps')};
+  const v=estKcal(e,cur),t=v?'不填就用估算：約 '+v:'';$('exKcal').placeholder=exType==='aero'?t:'';$('exKcal2').placeholder=exType==='str'?t:''}
+['exMin','exSpd','exInc','exReps','exMin2'].forEach(id=>$(id).addEventListener('input',exEst));$('setRows').addEventListener('input',exEst);
 $('setAdd').onclick=()=>{const rs=$('setRows').children,l=rs[rs.length-1];setRow(l?l.querySelector('.sk').value:'',l?l.querySelector('.sr').value:'')};
 $('exDel').onclick=()=>{if(!exEdit)return;exOf(cur).splice(exEdit.i,1);saveDay();$('exDlg').close();render()};
 $('exOk').onclick=()=>{const name=$('exN').value.trim();if(!name){$('exSt').textContent='請選擇或輸入項目名稱';return}
@@ -896,7 +910,7 @@ $('exOk').onclick=()=>{const name=$('exN').value.trim();if(!name){$('exSt').text
     if(!sets.length){$('exSt').textContent='請至少填一組的重量或次數';return}
     e={type:'str',name,part:$('exPart').value,sets,min:nv('exMin2'),kcal:nv('exKcal2')}}
   else{e={type:'aero',name,min:nv('exMin'),kcal:nv('exKcal'),inc:isTM(name)?nv('exInc'):null,spd:isTM(name)?nv('exSpd'):null,reps:nv('exReps'),sets:nv('exSets')};
-    if(!e.min&&!e.kcal&&!e.reps){$('exSt').textContent='請至少填時間、消耗或次數其中一項';return}}
+    if(!e.min&&!e.kcal&&!e.reps){$('exSt').textContent='請至少填時間、消耗或次數其中一項（有時間才能估算消耗）';return}}
   Object.keys(e).forEach(k=>{if(e[k]==null||e[k]==='')delete e[k]});
   const d=dayOf();if(!Array.isArray(d.ex))d.ex=[];
   const before=exType==='str'?prMap(cur,exEdit?exEdit.i:-1)[name]:null;
