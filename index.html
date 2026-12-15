@@ -104,7 +104,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 <symbol id="mxDogSit" viewBox="0 0 100 100"><path d="M72 80 q18 -2 16 -18 q-2 -8 -8 -6 q4 8 -4 12 q-6 2 -6 8z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M28 74 q-2 -20 22 -22 q24 2 22 22 q2 8 -4 12 q0 8 -8 8 h-20 q-8 0 -8 -8 q-6 -4 -4 -12z" fill="#fff" stroke="#7a7470" stroke-width="2" stroke-linejoin="round"/><path d="M44 70 q6 6 12 0" fill="none" stroke="#c9c2bc" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="40" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><ellipse cx="60" cy="95" rx="8" ry="4.5" fill="#fff" stroke="#7a7470" stroke-width="2"/><use href="#mxDog" x="13" y="6" width="74" height="74"/></symbol>
 <symbol id="mxHeart" viewBox="-10 -10 20 20"><path d="M0 -3 c-3 -6 -10 -2 -7 4 l7 7 l7 -7 c3 -6 -4 -10 -7 -4z" fill="#ED93B1"/></symbol>
 </defs></svg>
-<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-L）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
+<div id="pvBar" hidden style="background:#fff3d6;color:#6b4a00;padding:8px 12px;font-size:13px;text-align:center">🧪 這是<b>預覽版</b>，使用獨立的測試資料，不會影響正式網頁。<span style="opacity:.7">（版本 1215-O）</span><button id="pvCopy" style="margin-left:6px;padding:3px 8px;font-size:12px">把正式資料複製一份過來</button></div>
 <div id="login" hidden style="max-width:360px;margin:60px auto;padding:0 16px"><div class="card" id="lgCard"><b style="font-size:20px">🍽️ 飲食日記</b><p class="mu">請登入你的帳號（手機與電腦用同一組）</p><input id="lgE" type="email" autocomplete="username" placeholder="Email"><input id="lgP" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button class="pri" id="lgB" style="width:100%;margin-top:10px">登入</button><button id="lgF" type="button" style="width:100%;margin-top:8px;border:0;background:none;color:var(--ac)">忘記密碼？</button><div class="st" id="lgS"></div></div>
 <div class="card" id="pwBox" hidden><b style="font-size:18px">🔑 設定新密碼</b><p class="mu" id="pwHint">請輸入新密碼（至少 8 個字元），兩次要一樣。</p><input id="pw1" type="password" autocomplete="new-password" placeholder="新密碼"><input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次" style="margin-top:8px"><button class="pri" id="pwB" style="width:100%;margin-top:10px">儲存密碼</button><div class="st" id="pwS"></div></div></div>
 <main id="app" hidden>
@@ -120,9 +120,11 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
       </div>
       <div class="mac" id="mac"></div>
     </div>
+    <div class="card" id="wtc"></div>
     <div id="meals"></div>
     <div class="card"><button class="pri" id="sumBtn" style="width:100%">📝 今日總結與飲食建議</button><div id="sumOut"></div></div>
     <div class="card" id="wrep"></div>
+    <div class="card" id="eatc" hidden></div>
   </section>
 
   <section id="v2" hidden>
@@ -131,6 +133,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
       <div class="row"><input type="number" id="wt" step="0.01" placeholder="今日體重 (kg)"><button id="wtSave" class="pri">記錄</button></div>
       <div id="wchart" style="margin-top:10px"></div>
     </div>
+    <div class="card" id="ibc"></div>
     <div class="card" id="scard" hidden></div>
     <div class="card" id="gcard" hidden></div>
     <div class="card" id="pcard" hidden></div>
@@ -190,6 +193,20 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   <button id="cpOk" class="pri" style="width:100%;margin-top:10px">複製</button>
 </dialog>
 
+<dialog id="ibDlg">
+  <div class="row sp"><b>📊 新增 InBody 紀錄</b><button class="x" id="ibX">✕</button></div>
+  <div class="row" style="margin:8px 0"><button id="ibPhoto" class="pri" style="flex:1">📷 拍結果單自動讀取</button><input type="file" id="ibFile" accept="image/*" hidden></div>
+  <div class="mu" id="ibSt" style="margin-bottom:6px"></div>
+  <div class="g">
+    <label>測量日期<input type="date" id="ibD"></label><label>體重 kg<input type="number" step="0.1" id="ibW"></label>
+    <label>骨骼肌重 kg<input type="number" step="0.1" id="ibSmm"></label><label>體脂肪重 kg<input type="number" step="0.1" id="ibBfm"></label>
+    <label>體脂率 %<input type="number" step="0.1" id="ibPbf"></label><label>BMI<input type="number" step="0.1" id="ibBmi"></label>
+    <label>內臟脂肪等級<input type="number" step="1" id="ibVfl"></label><label>基礎代謝 kcal<input type="number" step="1" id="ibBmr"></label>
+  </div>
+  <p class="mu" style="font-size:12px">至少要填體重、骨骼肌重、體脂率才能給建議。建議早上空腹、上完廁所、運動前量，每 2～4 週量一次比較準。</p>
+  <div class="row" style="margin-top:8px"><button id="ibDel" hidden style="color:var(--rd)">刪除</button><button id="ibOk" class="pri" style="flex:1">儲存</button></div>
+</dialog>
+
 <dialog id="hvDlg">
   <div class="row sp"><b>📥 匯入 Hevy 紀錄</b><button class="x" id="hvX">✕</button></div>
   <div id="hvSum" style="margin:8px 0;line-height:1.6"></div>
@@ -228,7 +245,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   <div class="g">
     <label>語言<select id="sLang"><option value="tw">繁體中文（台灣用語）</option><option value="hk">繁體中文（香港用語）</option><option value="yue">粵語口語</option></select></label>
     <label>背景主題<select id="sTheme"><option value="orig">原本（綠色）</option><option value="pink">粉紅貓狗</option></select></label>
-    <label>我的目標<select id="sMode"><option value="lose">減重</option><option value="gain">增重</option><option value="keep">維持</option><option value="muscle">增肌</option></select></label><label></label>
+    <label>我的目標<select id="sMode"><option value="lose">減重</option><option value="gain">增重</option><option value="keep">維持</option><option value="muscle">增肌</option><option value="cut">減脂</option></select></label><label>每天喝水目標 ml<input type="number" step="100" id="sWater" placeholder="不填就依體重自動算"></label>
     <label style="grid-column:1/-1">AI 總結的開頭招呼語（選填，可填多個，用「、」分隔，每次隨機選一個）<input id="sHi" maxlength="300" placeholder="例如：哈囉BB、Hello寶貝"></label>
     <label>起點日期<input type="date" id="sSd"></label><label>當時體重 kg<input type="number" step="0.1" id="sSw" placeholder="填開始時的體重"></label>
   </div>
@@ -239,9 +256,9 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
     <label>性別<select id="pSex"><option value="m">男</option><option value="f" selected>女</option></select></label><label>年齡<input type="number" id="pAge"></label>
     <label>身高 cm<input type="number" id="pH"></label><label>體重 kg<input type="number" id="pW"></label>
     <label>活動量<select id="pAct"><option value="1.2">幾乎不動</option><option value="1.375" selected>輕度</option><option value="1.55">中度</option><option value="1.725">高度</option></select></label>
-    <label>目標<select id="pGoal"><option value="-550" selected>積極減脂（約每週 0.5 kg 以上）</option><option value="-400">減脂</option><option value="0">維持</option><option value="300">增肌</option></select></label>
+    <label>熱量調整（依「我的目標」自動帶入，可改）<select id="pGoal"><option value="-550" selected>積極減重（約每週 0.5 kg 以上）</option><option value="-400">減重</option><option value="-300">減脂（保留肌肉）</option><option value="0">維持</option><option value="250">增肌</option><option value="400">增重</option></select></label>
   </div>
-  <button id="calc" style="margin:10px 0">依資料計算</button>
+  <button id="calc" style="margin:10px 0">依資料計算</button><span class="mu" id="calcNote" style="font-size:12px;margin-left:6px"></span>
   <div class="g">
     <label>熱量 kcal<input type="number" id="tK"></label><label>蛋白質 g<input type="number" id="tP"></label>
     <label>碳水 g<input type="number" id="tC"></label><label>脂肪 g<input type="number" id="tF"></label><label>鈉 mg<input type="number" id="tNa"></label>
@@ -388,7 +405,7 @@ const saveDay=()=>wr('d_'+cur,dayOf());
   C=db.collection('data/users/'+await user.id());
   C.onSnapshot(snap=>{
     snap.docs.forEach(d=>{const raw=d.data(),id=d.id;if(!raw)return;const x=JSON.parse(JSON.stringify(raw));
-      if(id==='settings'){S.targets=x.targets||S.targets;S.profile=x.profile||{};S.lang=x.lang||'tw';S.mode=x.mode||'lose';S.hi=x.hi||'';S.theme=x.theme||'orig';S.start=x.start||null;applyLook()}else if(id==='fit')S.fit=Object.assign({custom:[],tpl:[]},x)
+      if(id==='settings'){S.targets=x.targets||S.targets;S.profile=x.profile||{};S.lang=x.lang||'tw';S.mode=x.mode||'lose';S.water=+x.water||0;S.hi=x.hi||'';S.theme=x.theme||'orig';S.start=x.start||null;applyLook()}else if(id==='fit')S.fit=Object.assign({custom:[],tpl:[]},x);else if(id==='inbody')S.ib=Array.isArray(x.list)?x.list:[]
       else if(id==='lib')S.lib=x.items||[];else if(id==='fav'){S.fav=x.items||[];S.favOk=1}else if(id==='med')S.med=x;else if(id==='private'){S.priv=x;try{NOEAT=x.noeat?new RegExp(x.noeat):/(?!)/}catch(e){NOEAT=/(?!)/}}else if(id==='goal')S.goal=x;
       else if(id.startsWith('d_')){if(pend&&id==='d_'+cur)return;S.days[id.slice(2)]=Object.assign({m:{b:[],l:[],d:[],s:[],n:[]},w:null},x)}});
     $('msg').hidden=true;$('app').hidden=false;render();if($('add').open)renderFavs();
@@ -429,7 +446,7 @@ function render(){
   $('eqT').textContent=T.kcal;$('eqF').textContent=Math.round(tot.kcal);$('eqR').textContent=rem;
   const a=$('arc');a.style.stroke=rem<0?'var(--rd)':'var(--ac)';a.setAttribute('stroke-dashoffset',301.6*(1-Math.min(1,T.kcal?tot.kcal/T.kcal:0)));
   $('mac').innerHTML=KEYS.map(([k,l,c])=>{const v=Math.round(tot[k]),t=T[k]||0;return `<div><div class="t">${l}</div><div class="trk"><i style="width:${t?Math.min(100,v/t*100):0}%;background:${v>t&&t?'var(--rd)':c}"></i></div><div class="v">${v}<span class="mu">/${t}${k==='na'?'mg':'g'}</span></div></div>`}).join('');
-  $('wt').value=d.w??'';chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();summ();if(TAB===3)fitRender();
+  $('wt').value=d.w??'';chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();ibCard();eatCard();waterCard();summ();if(TAB===3)fitRender();
 }
 
 let wlen=30,onlyMiss=false,wExp=false;
@@ -517,7 +534,7 @@ function weekly(all){
   return inp+`${hasMed()?'<div class="mu" style="margin-top:4px">填入第一次施打日期，就能看到「施打後每週」的升降。</div>':''}<div style="margin-top:12px"><b>📊 每週平均（週一～週日）</b><div class="mu" style="margin-bottom:4px">每週一個數字；綠色＝往你的目標方向（${MDN()}）</div>${foldList('wk2',rows,5)}</div>`}
 
 // 針劑
-const MD=()=>S.mode||'lose',UPG=()=>/gain|muscle/.test(MD()),MDN=()=>({lose:'減重',gain:'增重',keep:'維持',muscle:'增肌'})[MD()];
+const MD=()=>S.mode||'lose',UPG=()=>/gain|muscle/.test(MD()),MDN=()=>({lose:'減重',gain:'增重',keep:'維持',muscle:'增肌',cut:'減脂'})[MD()]||'減重';
 const gcol=x=>!x?'var(--mu)':MD()==='keep'?'var(--c)':((x>0)===UPG()?'var(--ac)':'var(--rd)');
 const penList=()=>(S.priv&&S.priv.pens)||[];
 function hasMed(){return !!(penList().length||(S.med&&S.med.start))}
@@ -624,11 +641,12 @@ function sumData(){const d=dayOf(),T=Object.assign({na:2400},S.targets),tot={kca
   const R=x=>Math.round(x),ws=wRecs().slice(-14).map(([k,v])=>mdd(k)+' '+v.w).join('、'),gi=goalInfo(),P=S.profile||{};
   const prompt=`你是溫暖、務實的營養師與${MDN()}教練，請${aiLang()}替使用者寫「今日飲食總結與建議」。
 【使用者】${P.Sex==='m'?'男性':'女性'}，${P.Age||''} 歲，身高 ${P.H||''} cm，目前約 ${P.W||''} kg；${(S.priv&&S.priv.ai_profile)||''}${gi?'目標 '+gi.w+' kg（'+gi.date+'）。':''}${(S.priv&&S.priv.ai_diet)||''}
-【每日目標】熱量 ${T.kcal} kcal、蛋白質 ${T.p} g、碳水 ${T.c} g、脂肪 ${T.f} g、鈉上限 ${T.na||2400} mg。使用者的目標是「${MDN()}」${UPG()?'，重點是熱量和蛋白質要吃到目標，吃不夠要提醒並建議怎麼加；不要建議少吃':MD()==='keep'?'，維持體重穩定':'。熱量不要低於 1,300 kcal'}。
+【每日目標】熱量 ${T.kcal} kcal、蛋白質 ${T.p} g、碳水 ${T.c} g、脂肪 ${T.f} g、鈉上限 ${T.na||2400} mg。使用者的目標是「${MDN()}」${UPG()?'，重點是熱量和蛋白質要吃到目標，吃不夠要提醒並建議怎麼加；不要建議少吃':MD()==='keep'?'，維持體重穩定':MD()==='cut'?'，重點是保留肌肉、蛋白質吃足、配合重訓，熱量只要小幅低於目標即可。熱量不要低於 1,300 kcal':'。熱量不要低於 1,300 kcal'}。
 【今天（${cur}）的紀錄】
 ${L.join('\n')}
 合計：${R(tot.kcal)} kcal、蛋白質 ${R(tot.p)} g、碳水 ${R(tot.c)} g、脂肪 ${R(tot.f)} g、鈉 ${R(tot.na)} mg。
 【今天運動】${EX.length?EX.join('；')+'（合計消耗約 '+R(exKcal(cur))+' kcal；每日目標不因運動增加，'+(UPG()?'但增重要注意運動後吃夠':'運動消耗是額外的熱量缺口')+'）':'無'}
+【今天喝水】${(S.days[cur]&&+S.days[cur].water)||0} ml（目標 ${waterGoal()} ml）
 【近 14 天體重】${ws||'無'}
 請依序輸出（純文字，不要用 Markdown 符號如 # 或 **，每段開頭用一個 emoji，段落間空一行，全文 350 字內）：
 ${S._hiPick?'全文第一句一定要用「'+S._hiPick.replace(/[`$\\]/g,'')+'」開頭打招呼（照寫，不要改字），接著再進入內容。\n':''}1. 今天整體評價（一兩句，點出做得好與最需要注意的一件事）
@@ -969,6 +987,7 @@ function weekRep(){const el=$('wrep'),m=addD(monOf(iso(new Date())),repOff*7),ks
   ${cell('平均鈉',R(av('na'))+' mg','上限 '+(T.na||2400),av('na')>(T.na||2400)?'var(--rd)':'')}
   ${cell('體重（週平均）',wa==null?'—':(Math.round(wa*100)/100)+' kg',dw==null?'':(dw<0?'比上週 ▼ '+Math.abs(dw):dw>0?'比上週 ▲ +'+dw:'與上週持平')+' kg',dw!=null?gcol(dw):'')}
   ${cell('運動',W.dn+' 天',R(W.kc)+' kcal・重訓 '+W.sets+' 組')}
+  ${(()=>{const wv=ks.map(k=>S.days[k]&&+S.days[k].water).filter(x=>x>0);return wv.length?cell('平均喝水',R(wv.reduce((a,b)=>a+b,0)/wv.length)+' ml',wv.filter(x=>x>=waterGoal()).length+'/'+wv.length+' 天達標'):''})()}
   </div>
   <div class="mu" style="margin-top:8px;line-height:1.5">有記錄飲食 ${tt.length}/7 天${hi?'；熱量最高的是 '+mdd(hi.k)+'（'+R(hi.kcal)+' kcal）':''}。${tt.length<5?'記錄天數少於 5 天，平均值僅供參考。':''}</div>`:'<p class="mu">這一週還沒有飲食紀錄。</p>'}`;
   $('rpP').onclick=()=>{repOff--;weekRep()};$('rpN').onclick=()=>{if(repOff<0){repOff++;weekRep()}}}
@@ -1073,6 +1092,81 @@ $('hvOk').onclick=async()=>{const b=hvBuild();$('hvOk').disabled=true;$('hvSt').
     $('hvDlg').close();render();toast('已匯入 '+b.days.length+' 天的 Hevy 紀錄')}
   catch(e){$('hvSt').textContent='匯入失敗：'+((e&&e.message)||e)}finally{$('hvOk').disabled=false}};
 
+
+// ===== InBody =====
+const ibList=()=>(S.ib||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const ibLast=()=>{const L=ibList();return L.length?L[L.length-1]:null};
+const sexM=()=>((S.profile&&S.profile.Sex)||'f')==='m';
+const MDL={lose:'減重',gain:'增重',keep:'維持',muscle:'增肌',cut:'減脂'};
+function ibSuggest(r){if(!r||!(+r.w>0)||!(+r.pbf>0)||!(+r.smm>0))return null;
+  const m=sexM(),pbf=+r.pbf,bmi=+r.bmi>0?+r.bmi:(S.profile&&+S.profile.H?+r.w/Math.pow(S.profile.H/100,2):null),sr=+r.smm/ +r.w*100;
+  const pHi=m?25:32,pLo=m?10:18,sLo=m?40:33,R=x=>Math.round(x*10)/10,why=[];
+  why.push('體脂率 '+R(pbf)+'%（'+(m?'男':'女')+'性標準約 '+pLo+'～'+(m?20:28)+'%）');
+  why.push('骨骼肌 '+R(+r.smm)+' kg，約占體重 '+R(sr)+'%（建議 '+sLo+'% 以上）');
+  if(bmi)why.push('BMI '+R(bmi)+'（標準 18.5～24）');
+  if(+r.vfl)why.push('內臟脂肪等級 '+r.vfl+(+r.vfl>=10?'（偏高，10 以上要注意）':'（標準在 10 以下）'));
+  let g='keep',t='各項大致都在標準範圍，維持目前的飲食和運動就好。';
+  if((bmi&&bmi<18.5)||(pbf<pLo&&sr<sLo)){g='gain';t='體重或體脂偏低，建議先好好增重，同時配合重訓，讓增加的以肌肉為主。'}
+  else if((bmi&&bmi>=27)||(bmi&&bmi>=24&&pbf>=pHi)){g='lose';t='BMI 和體脂率都偏高，建議以減重為目標，同時保持蛋白質和重訓，避免掉肌肉。'}
+  else if(pbf>=pHi){g='cut';t='體重不算重，但體脂率偏高，只看體重容易誤判；建議「減脂」：小幅熱量赤字＋高蛋白＋重訓。'}
+  else if(sr<sLo){g='muscle';t='體脂正常，但骨骼肌偏少，建議「增肌」：熱量略高於消耗、蛋白質吃足、規律重訓。'}
+  return{g,t,why}}
+function ibCard(){const el=$('ibc');if(!el)return;const L=ibList(),r=L[L.length-1],pv=L[L.length-2],R=x=>Math.round(x*10)/10;
+  const today=iso(new Date()),days=r?Math.round((tms(today)-tms(r.d))/DAYMS):null;
+  if(!r){el.innerHTML=`<div class="wh"><h2>📊 InBody 身體組成</h2><button id="ibAdd" class="pri">＋ 新增</button></div><p class="mu">記錄 InBody 的骨骼肌、體脂肪後，這裡會比較每次的變化，並依數據建議適合你的目標。可以拍結果單讓 AI 自動讀取。</p>`;$('ibAdd').onclick=()=>ibOpen();return}
+  const dl=(k,inv)=>{if(!pv||!(+pv[k])||!(+r[k]))return'';const d=R(+r[k]-+pv[k]);if(!d)return'<small>±0</small>';const good=inv?d<0:d>0;return`<small style="color:${good?'var(--ac)':'var(--rd)'}">${d>0?'▲ +':'▼ '}${Math.abs(d)}</small>`};
+  const cell=(l,v,u,k,inv)=>`<div style="background:var(--ac2);border-radius:12px;padding:8px"><div class="mu" style="font-size:12px">${l}</div><b style="font-size:17px">${v!=null&&v!==''&&+v?R(+v)+u:'—'}</b> ${dl(k,inv)}</div>`;
+  const sg=ibSuggest(r);
+  const trend=pv&&+pv.smm&&+r.smm&&+pv.bfm&&+r.bfm?(()=>{const a=R(+r.smm-+pv.smm),b=R(+r.bfm-+pv.bfm);return a>0&&b<0?'💪 肌肉增加、脂肪減少，身體組成往很好的方向走！':a>0&&b>0?'肌肉和脂肪都增加了；增肌期正常，但脂肪別長太快。':a<0&&b<0?'脂肪減少了，但肌肉也掉了一點；記得蛋白質吃夠、持續重訓。':a<0&&b>0?'⚠️ 肌肉減少、脂肪增加，檢查一下蛋白質、重訓和睡眠。':'和上次差不多。'})():'';
+  el.innerHTML=`<div class="wh"><h2>📊 InBody 身體組成</h2><button id="ibAdd" class="pri">＋ 新增</button></div>
+  <div class="mu" style="margin-bottom:6px">最近一次 ${mdd(r.d)}・${days===0?'今天量的':'距今 '+days+' 天'}${days>=28?' <b style="color:var(--rd)">（該再量一次了）</b>':days>=14?'（差不多可以再量了）':''}${pv?'　變化是和 '+mdd(pv.d)+' 比較':''}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${cell('體重',r.w,' kg','w',!UPG())}${cell('骨骼肌',r.smm,' kg','smm')}${cell('體脂肪',r.bfm,' kg','bfm',true)}${cell('體脂率',r.pbf,'%','pbf',true)}${cell('BMI',r.bmi,'','bmi',!UPG())}${cell('內臟脂肪',r.vfl,'','vfl',true)}</div>
+  ${trend?`<div class="mu" style="margin-top:8px;line-height:1.55">${trend}</div>`:''}
+  ${sg?`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);line-height:1.6"><b>🎯 依這次數據的建議：${MDL[sg.g]}</b>${sg.g===MD()?'　<span class="mu">（和你目前的目標一樣 👍）</span>':''}<div>${sg.t}</div><div class="mu" style="font-size:12px;margin-top:4px">${sg.why.join('；')}</div>${hasMed()?'<div class="mu" style="font-size:12px">打針期間，目標請以醫師的建議為主。</div>':''}<div class="mu" style="font-size:12px">這是依一般標準範圍給的參考，不是醫療判斷。</div>${sg.g!==MD()?`<button id="ibUse" class="pri" style="margin-top:8px">採用「${MDL[sg.g]}」當我的目標</button>`:''}</div>`:'<p class="mu" style="margin-top:8px">填了體重、骨骼肌重、體脂率，就會給目標建議。</p>'}
+  <details style="margin-top:8px"><summary class="mu" style="cursor:pointer">歷史紀錄（${L.length} 筆，點一筆可以修改）</summary>${L.slice().reverse().map(x=>`<div class="ent" data-d="${x.d}" style="cursor:pointer"><span>${mdd(x.d)}</span><span class="mu">${+x.w?R(+x.w)+' kg　':''}肌 ${+x.smm?R(+x.smm):'—'}　脂 ${+x.pbf?R(+x.pbf)+'%':'—'}</span></div>`).join('')}</details>`;
+  $('ibAdd').onclick=()=>ibOpen();el.querySelectorAll('[data-d]').forEach(n=>n.onclick=()=>ibOpen(n.dataset.d));
+  if($('ibUse'))$('ibUse').onclick=()=>{if(!confirm('把目標改成「'+MDL[sg.g]+'」？\n顏色、建議和 AI 總結會跟著改。每日推薦量可以到設定按「依資料計算」重新算。'))return;S.mode=sg.g;wr('settings',{targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode,hi:S.hi,water:S.water||0});render();toast('目標已改成「'+MDL[sg.g]+'」，記得到設定重新計算推薦量')}}
+const IBF=[['ibW','w'],['ibSmm','smm'],['ibBfm','bfm'],['ibPbf','pbf'],['ibBmi','bmi'],['ibVfl','vfl'],['ibBmr','bmr']];
+let ibEdit=null;
+function ibOpen(d){ibEdit=d||null;const r=d?(S.ib||[]).find(x=>x.d===d):null;$('ibD').value=r?r.d:iso(new Date());IBF.forEach(([id,k])=>$(id).value=r&&r[k]!=null?r[k]:'');
+  if(!r){const td=S.days[iso(new Date())];if(td&&td.w)$('ibW').value=td.w}$('ibDel').hidden=!r;$('ibSt').textContent='';$('ibDlg').showModal()}
+$('ibX').onclick=()=>$('ibDlg').close();
+$('ibOk').onclick=()=>{const d=$('ibD').value;if(!d){$('ibSt').textContent='請選測量日期';return}const r={d};IBF.forEach(([id,k])=>{const v=parseFloat($(id).value);if(isFinite(v)&&v>0)r[k]=Math.round(v*10)/10});
+  if(r.w&&r.bfm&&!r.pbf)r.pbf=Math.round(r.bfm/r.w*1000)/10;if(r.w&&r.pbf&&!r.bfm)r.bfm=Math.round(r.w*r.pbf/10)/10;
+  if(!r.w&&!r.smm&&!r.pbf){$('ibSt').textContent='至少填一項數據';return}
+  S.ib=(S.ib||[]).filter(x=>x.d!==d&&x.d!==ibEdit);S.ib.push(r);wr('inbody',{list:S.ib});$('ibDlg').close();ibCard();toast('InBody 紀錄已儲存')};
+$('ibDel').onclick=()=>{if(!ibEdit||!confirm('刪除 '+ibEdit+' 的 InBody 紀錄？'))return;S.ib=(S.ib||[]).filter(x=>x.d!==ibEdit);wr('inbody',{list:S.ib});$('ibDlg').close();ibCard()};
+$('ibPhoto').onclick=()=>$('ibFile').click();
+$('ibFile').onchange=async()=>{const f=$('ibFile').files[0];$('ibFile').value='';if(!f)return;$('ibPhoto').disabled=true;$('ibSt').textContent='AI 正在讀取結果單…（約 10 秒）';
+  try{const sample=await claude.use('sample');const r=await sample('這是一張 InBody（或類似的身體組成分析）結果單。請讀出數字，只回傳 JSON，沒有的欄位填 null，不要其他文字：{"date":"YYYY-MM-DD 測量日期","w":體重kg,"smm":骨骼肌重kg,"bfm":體脂肪重kg,"pbf":體脂率%,"bmi":BMI,"vfl":內臟脂肪等級,"bmr":基礎代謝kcal}。單位是磅的請換算成公斤。',{modelTier:'default',cache:false,images:[await shrink(f,1600)]});
+    const j=JSON.parse((String(r.text).match(/\{[\s\S]*\}/)||['{}'])[0]);let n=0;
+    IBF.forEach(([id,k])=>{const v=parseFloat(j[k]);if(isFinite(v)&&v>0){$(id).value=Math.round(v*10)/10;n++}});
+    if(j.date&&/^\d{4}-\d{2}-\d{2}$/.test(j.date))$('ibD').value=j.date;
+    $('ibSt').textContent=n?'✅ 讀到 '+n+' 項，請核對數字後按儲存。':'沒有讀到數字，請換一張清楚一點的照片，或手動輸入。'}
+  catch(e){$('ibSt').textContent='讀取失敗：'+((e&&e.message)||'請稍後再試')+'，可以手動輸入。'}finally{$('ibPhoto').disabled=false}};
+
+// ===== 喝水 =====
+function waterGoal(){if(+S.water>0)return +S.water;const w=bwAt(iso(new Date()));return Math.max(1500,Math.round(w*35/100)*100)}
+function waterCard(){const el=$('wtc');if(!el)return;const d=S.days[cur],ml=(d&&+d.water)||0,g=waterGoal(),pct=Math.min(100,ml/g*100),cups=Math.floor(ml/250);
+  el.innerHTML=`<div class="row sp"><b>💧 喝水</b><span class="mu">${ml} / ${g} ml${ml>=g?' ✅':''}</span></div>
+  <div class="trk" style="height:10px;margin:8px 0"><i style="width:${pct}%;background:#4aa8ff"></i></div>
+  <div style="font-size:18px;letter-spacing:2px;min-height:24px">${'🥤'.repeat(Math.min(cups,16))}${cups>16?'…':''}</div>
+  <div class="row" style="margin-top:6px"><button class="wb" data-v="250" style="flex:1">＋1 杯 250</button><button class="wb" data-v="500" style="flex:1">＋500</button><button class="wb" data-v="-250">−250</button></div>
+  <div class="row" style="margin-top:6px"><input type="number" id="wtIn" step="10" min="0" placeholder="自己輸入 ml，例如 330" style="flex:1"><button id="wtAdd">＋ 加入</button><button id="wtSet">改成這個總量</button></div>`;
+  const setW=v=>{const day=dayOf();day.water=Math.max(0,Math.round(v));pend++;saveDay().finally(()=>pend--);waterCard();weekRep()};
+  el.querySelectorAll('.wb').forEach(b=>b.onclick=()=>setW((+dayOf().water||0)+ +b.dataset.v));
+  const iv=()=>{const v=parseFloat($('wtIn').value);if(!isFinite(v)||v<0||v>10000){toast('請輸入 0～10000 之間的 ml 數');return null}return v};
+  $('wtAdd').onclick=()=>{const v=iv();if(v==null)return;if(!v){toast('請輸入要加入的 ml 數');return}setW((+dayOf().water||0)+v);toast('已加入 '+Math.round(v)+' ml')};
+  $('wtSet').onclick=()=>{const v=iv();if(v==null)return;setW(v);toast('今天喝水改成 '+Math.round(v)+' ml')};
+  $('wtIn').onkeydown=e=>{if(e.key==='Enter')$('wtAdd').click()}}
+
+// ===== 吃夠提醒（增重／增肌）=====
+const SNK=[['牛奶或豆漿 1 杯（250ml）',150],['香蕉 1 根＋花生醬 1 大匙',200],['無調味堅果 1 小把（30g）',180],['全麥吐司夾蛋 1 份',250],['無糖優格＋燕麥 3 大匙',220],['蛋白飲＋香蕉',280],['地瓜 1 條（中）',180],['飯糰 1 個',200]];
+function eatCard(){const el=$('eatc');if(!el)return;const td=iso(new Date());if(!UPG()||cur!==td||new Date().getHours()<17){el.hidden=true;return}
+  const t=dayTot(td),left=Math.round(S.targets.kcal-t.kcal),pl=Math.round(S.targets.p-t.p);if(left<300){el.hidden=true;return}
+  const noeat=(S.priv&&S.priv.noeat)||[],ok=SNK.filter(([n])=>!noeat.some(x=>x&&n.includes(x)));let acc=0;const pick=[];for(const s of ok){if(acc>=left)break;pick.push(s);acc+=s[1]}
+  el.hidden=false;el.innerHTML=`<b>🍽️ 今天還差 ${left} kcal${pl>0?'、蛋白質 '+pl+' g':''}</b><div class="mu" style="margin:4px 0 6px">${MDN()}要吃夠才會長，睡前還可以加這些（任選）：</div>${pick.map(([n,k])=>`<div class="ent"><span>${n}</span><span class="k">約 ${k} kcal</span></div>`).join('')}`}
+
 // ===== 主題與語言 =====
 const SCENES={
 1:`<svg class="scene" viewBox="0 0 200 200"><ellipse cx="100" cy="188" rx="56" ry="6" fill="#fff" fill-opacity=".5"/><g><path d="M126 172 q34 0 30 -36 q-2 -10 -10 -6" fill="none" stroke="#E8913F" stroke-width="9" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" values="-8 126 172;8 126 172;-8 126 172" dur="1.6s" repeatCount="indefinite"/></g><ellipse cx="100" cy="150" rx="32" ry="34" fill="#fff"/><g clip-path="url(#mxCatBodyA)"><ellipse cx="124" cy="140" rx="16" ry="20" fill="#3a2f2c"/><ellipse cx="78" cy="172" rx="15" ry="12" fill="#E8913F"/></g><ellipse cx="100" cy="150" rx="32" ry="34" fill="none" stroke="#5A3A2A" stroke-width="2.5"/><ellipse cx="86" cy="183" rx="11" ry="6" fill="#fff" stroke="#5A3A2A" stroke-width="2"/><ellipse cx="114" cy="183" rx="11" ry="6" fill="#fff" stroke="#5A3A2A" stroke-width="2"/><g transform="translate(34 168)"><path d="M0 4 h34 a17 13 0 0 1 -34 0z" fill="#ED93B1" stroke="#5A3A2A" stroke-width="2"/><path d="M8 4 q4 -10 10 -6 l8 -4 v10z" fill="#BFD7EA" stroke="#5A3A2A" stroke-width="1.5"/></g><g><use href="#mxCat" x="60" y="56" width="80" height="80"/><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="0.8s" repeatCount="indefinite"/></g><g><path d="M100 116 l14 22 h-28z" fill="#fff" stroke="#5A3A2A" stroke-width="2" stroke-linejoin="round"/><rect x="92" y="130" width="16" height="8" fill="#3a2f2c"/><ellipse cx="86" cy="136" rx="7" ry="6" fill="#fff" stroke="#5A3A2A" stroke-width="2"/><ellipse cx="114" cy="136" rx="7" ry="6" fill="#E8913F" stroke="#5A3A2A" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -6;0 6" dur="0.8s" repeatCount="indefinite"/></g></svg>`,
@@ -1117,20 +1211,21 @@ function applyLook(){const l=S.lang||'tw',t=S.theme||'orig';try{localStorage.set
 try{const c=JSON.parse(localStorage.getItem('fd_look')||'null');if(c){document.documentElement.dataset.look=c.t;LOOKED=c.l||'tw';if(LOOKED!=='tw')setLang(LOOKED)}}catch(_){}
 
 // settings
-$('setBtn').onclick=()=>{const t=S.targets,P=S.profile;$('sLang').value=S.lang||'tw';$('sMode').value=MD();$('sHi').value=S.hi||'';$('sTheme').value=S.theme||'orig';$('sSd').value=(S.start&&S.start.d)||'';$('sSw').value=(S.start&&S.start.w)||'';$('pvRes').textContent='';__fd.email().then(e=>{$('meEmail').textContent=e?'登入帳號：'+e:''});['Sex','Age','H','W','Act','Goal'].forEach(k=>{if(P[k]!=null)$('p'+k).value=P[k]});
+$('setBtn').onclick=()=>{const t=S.targets,P=S.profile;$('sLang').value=S.lang||'tw';$('sMode').value=MD();$('sWater').value=S.water||'';$('sHi').value=S.hi||'';$('sTheme').value=S.theme||'orig';$('sSd').value=(S.start&&S.start.d)||'';$('sSw').value=(S.start&&S.start.w)||'';$('pvRes').textContent='';__fd.email().then(e=>{$('meEmail').textContent=e?'登入帳號：'+e:''});['Sex','Age','H','W','Act','Goal'].forEach(k=>{if(P[k]!=null)$('p'+k).value=P[k]});
   $('tK').value=t.kcal;$('tP').value=t.p;$('tC').value=t.c;$('tF').value=t.f;$('tNa').value=t.na||2400;$('dlg').showModal()};
 $('dX').onclick=()=>$('dlg').close();
 $('calc').onclick=()=>{const w=+$('pW').value,h=+$('pH').value,a=+$('pAge').value,bmr=10*w+6.25*h-5*a+($('pSex').value==='m'?5:-161),
-  kcal=Math.round((bmr*$('pAct').value+ +$('pGoal').value)/10)*10,p=Math.round(w*1.6),f=Math.round(kcal*.25/9);
-  $('tK').value=kcal;$('tP').value=p;$('tF').value=f;$('tC').value=Math.max(0,Math.round((kcal-p*4-f*9)/4))};
+  kcal=Math.round((bmr*$('pAct').value+ +$('pGoal').value)/10)*10,md=$('sMode').value,ib=ibLast(),ffm=ib&&+ib.bfm>0&&+ib.w>0?(+ib.w-+ib.bfm):null,p=Math.round(ffm&&/muscle|cut/.test(md)?ffm*(md==='muscle'?2.2:2.0):w*({lose:1.6,cut:1.8,keep:1.4,muscle:1.8,gain:1.6}[md]||1.6)),f=Math.round(kcal*.25/9);
+  $('tK').value=kcal;$('tP').value=p;$('tF').value=f;$('calcNote')&&($('calcNote').textContent=ffm&&/muscle|cut/.test(md)?'蛋白質依最近一次 InBody 的去脂體重（'+Math.round(ffm*10)/10+' kg）計算。':'');$('tC').value=Math.max(0,Math.round((kcal-p*4-f*9)/4))};
 $('dS').onclick=async()=>{S.targets={kcal:num($('tK').value),p:num($('tP').value),c:num($('tC').value),f:num($('tF').value),fi:0,na:num($('tNa').value)||2400};
   S.profile={Sex:$('pSex').value,Age:$('pAge').value,H:$('pH').value,W:$('pW').value,Act:$('pAct').value,Goal:$('pGoal').value};
-  S.lang=$('sLang').value;S.theme=$('sTheme').value;S.mode=$('sMode').value;S.hi=$('sHi').value.trim().slice(0,300);{const d=$('sSd').value,w=num($('sSw').value);S.start=d&&w>0?{d,w}:null}
+  S.lang=$('sLang').value;S.theme=$('sTheme').value;S.mode=$('sMode').value;S.water=Math.max(0,Math.round(num($('sWater').value)||0));S.hi=$('sHi').value.trim().slice(0,300);{const d=$('sSd').value,w=num($('sSw').value);S.start=d&&w>0?{d,w}:null}
   const langChg=(S.lang||'tw')!==(LOOKED||'tw'),btn=$('dS');btn.disabled=true;if(langChg)btn.textContent='儲存中…';
   // 先確定設定已存進雲端，才切換語言（切換語言會重新整理頁面；太早重新整理，手機上的儲存會被中斷）
-  const ok=await C.doc('settings').set({targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode,hi:S.hi}).then(()=>true,e=>{fail(e);return false});
+  const ok=await C.doc('settings').set({targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode,hi:S.hi,water:S.water||0}).then(()=>true,e=>{fail(e);return false});
   btn.disabled=false;btn.textContent='儲存';
   if(!ok)return;applyLook();$('dlg').close();render()};
+$('sMode').onchange=()=>{$('pGoal').value={lose:'-400',cut:'-300',keep:'0',muscle:'250',gain:'400'}[$('sMode').value]||'0'};
 $('sTheme').onchange=()=>{const o=S.theme;S.theme=$('sTheme').value;applyLook();S.theme=o};
 $('pvChk').onclick=async()=>{$('pvRes').textContent='檢查中…';const r=await __fd.privacyCheck();$('pvRes').innerHTML=r.ok?'<span style="color:var(--ac);font-weight:600">✅ 通過：這個帳號看不到任何其他人的資料。</span>':'<span style="color:var(--rd);font-weight:600">⚠️ 沒通過：讀得到別人的資料，請先不要分享，並告訴 Claude。</span>'};
 
