@@ -105,7 +105,6 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   <div class="dnav"><button id="prev">◀</button><input type="date" id="date"><button id="next">▶</button></div>
 
   <section id="v1">
-    <div class="card" id="medc" hidden></div>
     <div class="card">
       <div class="sum">
         <div class="ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--bd)" stroke-width="10"/><circle id="arc" cx="55" cy="55" r="48" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg><b><span id="rem">0</span><span id="remL">剩餘 kcal</span></b></div>
@@ -119,6 +118,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   </section>
 
   <section id="v2" hidden>
+    <div class="card" id="medc" hidden></div>
     <div class="card">
       <div class="row"><input type="number" id="wt" step="0.01" placeholder="今日體重 (kg)"><button id="wtSave" class="pri">記錄</button></div>
       <div id="wchart" style="margin-top:10px"></div>
