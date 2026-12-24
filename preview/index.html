@@ -131,7 +131,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
   <section id="v2" hidden>
     <div class="card" id="medc" hidden></div>
     <div class="card">
-      <div class="row"><input type="number" id="wt" step="0.01" placeholder="今日體重 (kg)"><button id="wtSave" class="pri">記錄</button></div>
+      <div class="row"><input type="number" id="wt" step="0.01" placeholder="今日體重 (kg)"><label class="mu" style="white-space:nowrap;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pd" style="width:auto">🩸經期</label><button id="wtSave" class="pri">記錄</button></div>
       <div id="wchart" style="margin-top:10px"></div>
     </div>
     <div class="card" id="ibc"></div>
@@ -447,7 +447,7 @@ function render(){
   $('eqT').textContent=T.kcal;$('eqF').textContent=Math.round(tot.kcal);$('eqR').textContent=rem;
   const a=$('arc');a.style.stroke=rem<0?'var(--rd)':'var(--ac)';a.setAttribute('stroke-dashoffset',301.6*(1-Math.min(1,T.kcal?tot.kcal/T.kcal:0)));
   $('mac').innerHTML=KEYS.map(([k,l,c])=>{const v=Math.round(tot[k]),t=T[k]||0;return `<div><div class="t">${l}</div><div class="trk"><i style="width:${t?Math.min(100,v/t*100):0}%;background:${v>t&&t?'var(--rd)':c}"></i></div><div class="v">${v}<span class="mu">/${t}${k==='na'?'mg':'g'}</span></div></div>`}).join('');
-  $('wt').value=d.w??'';chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();ibCard();eatCard();waterCard();summ();if(TAB===3)fitRender();
+  $('wt').value=d.w??'';$('pd').checked=!!d.p;chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();ibCard();eatCard();waterCard();summ();if(TAB===3)fitRender();
 }
 
 let wlen=30,onlyMiss=false,wExp=false;
@@ -492,6 +492,7 @@ function chart(){
   const step=Math.ceil(pts.length/8),n=pts.length;
   $('wchart').innerHTML=`<div id="wscroll" style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="體重變化與7日平均">
   ${grid.map(v=>`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" stroke-width="1"/><text x="${PL-6}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="var(--mu)">${v}</text>`).join('')}
+  ${pts.map((p,i)=>S.days[p.k]&&S.days[p.k].p?`<rect x="${X(i)-(W-PL-PR)/(n-1)/2}" y="${PT-6}" width="${(W-PL-PR)/(n-1)}" height="${H-PT-PB+6}" fill="#ff6b8a" fill-opacity=".14"/>`:'').join('')}
   <path d="${line('w')}" fill="none" stroke="var(--ac)" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 3"/>
   ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.w)}" r="3.5" fill="var(--ac)" fill-opacity=".8"/>${(n<=14||i%2==0||i==n-1)?`<text x="${X(i)}" y="${Y(p.w)-8}" font-size="10" text-anchor="middle" fill="var(--mu)">${p.w}</text>`:''}${i%step==0?`<text x="${X(i)}" y="${H-7}" font-size="10" text-anchor="middle" fill="var(--mu)">${p.k.slice(5)}</text>`:''}`).join('')}
   <path d="${line('a')} L${X(n-1)} ${H-PB} L${X(0)} ${H-PB} Z" fill="var(--c)" fill-opacity=".10"/>
@@ -499,7 +500,7 @@ function chart(){
   ${pts.map((p,i)=>isInj(p.k)?`<line x1="${X(i)}" x2="${X(i)}" y1="22" y2="${H-PB}" stroke="#8b7cf6" stroke-opacity=".35" stroke-dasharray="2 3"/><text x="${X(i)}" y="17" font-size="14" text-anchor="middle">💉</text>`:'').join('')}
   <circle cx="${X(n-1)}" cy="${Y(last.a)}" r="6" fill="var(--c)" stroke="#fff" stroke-width="2"/>
   <rect x="${X(n-1)-62}" y="${Y(last.a)+9}" width="62" height="20" rx="6" fill="var(--c)"/><text x="${X(n-1)-31}" y="${Y(last.a)+23}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">平均 ${r1(last.a)}</text></svg></div>
-  <div class="mu" style="margin-top:6px"><span style="color:var(--ac)">●</span> 每日實際體重　<span style="color:var(--c);font-weight:700">━</span> 7日平均（黃色粗線）${hasMed()?'　💉 每週三施打':''}</div>
+  <div class="mu" style="margin-top:6px"><span style="color:var(--ac)">●</span> 每日實際體重　<span style="color:#ff6b8a">▌</span> 經期　<span style="color:var(--c);font-weight:700">━</span> 7日平均（黃色粗線）${hasMed()?'　💉 每週三施打':''}</div>
   <div style="margin-top:10px;padding:12px;border-radius:14px;background:var(--ac2)">
     <div class="mu">最近 7 天平均體重</div>
     <div style="font-size:26px;font-weight:700">${r1(last.a)} <span style="font-size:14px;font-weight:400">kg</span></div>
@@ -639,7 +640,7 @@ let aiSum=null,aiBusy=false;
 function sumData(){const d=dayOf(),T=Object.assign({na:2400},S.targets),tot={kcal:0,p:0,c:0,f:0,na:0},L=[];
   MEALS.forEach(([m,nm])=>{(d.m[m]||[]).forEach(e=>{['kcal','p','c','f','na'].forEach(x=>tot[x]+=+e[x]||0);L.push(nm+'：'+e.name+(e.amt?'（'+e.amt+'）':'')+' '+Math.round(+e.kcal||0)+'kcal 蛋白'+Math.round(+e.p||0)+'g 碳水'+Math.round(+e.c||0)+'g 脂肪'+Math.round(+e.f||0)+'g 鈉'+Math.round(+e.na||0)+'mg')})});
   const EX=exOf(cur).map(e=>(e.type==='str'?'重訓':'有氧')+'：'+e.name+' '+exDesc(e)+(+e.kcal>0?' 消耗'+Math.round(e.kcal)+'kcal':kcalOf(e,cur)?' 消耗約'+kcalOf(e,cur)+'kcal（公式估算）':''));
-  const R=x=>Math.round(x),ws=wRecs().slice(-14).map(([k,v])=>mdd(k)+' '+v.w).join('、'),gi=goalInfo(),P=S.profile||{};
+  const R=x=>Math.round(x),ws=wRecs().slice(-14).map(([k,v])=>mdd(k)+' '+v.w).join('、'),gi=goalInfo(),P=S.profile||{},pdl=Object.keys(S.days).filter(k=>S.days[k].p).sort().slice(-14).map(mdd).join('、');
   const prompt=`你是溫暖、務實的營養師與${MDN()}教練，請${aiLang()}替使用者寫「今日飲食總結與建議」。
 【使用者】${P.Sex==='m'?'男性':'女性'}，${P.Age||''} 歲，身高 ${P.H||''} cm，目前約 ${P.W||''} kg；${(S.priv&&S.priv.ai_profile)||''}${gi?'目標 '+gi.w+' kg（'+gi.date+'）。':''}${(S.priv&&S.priv.ai_diet)||''}
 【每日目標】熱量 ${T.kcal} kcal、蛋白質 ${T.p} g、碳水 ${T.c} g、脂肪 ${T.f} g、鈉上限 ${T.na||2400} mg。使用者的目標是「${MDN()}」${UPG()?'，重點是熱量和蛋白質要吃到目標，吃不夠要提醒並建議怎麼加；不要建議少吃':MD()==='keep'?'，維持體重穩定':MD()==='cut'?'，重點是保留肌肉、蛋白質吃足、配合重訓，熱量只要小幅低於目標即可。熱量不要低於 1,300 kcal':'。熱量不要低於 1,300 kcal'}。
@@ -648,6 +649,7 @@ ${L.join('\n')}
 合計：${R(tot.kcal)} kcal、蛋白質 ${R(tot.p)} g、碳水 ${R(tot.c)} g、脂肪 ${R(tot.f)} g、鈉 ${R(tot.na)} mg。
 【今天運動】${EX.length?EX.join('；')+'（合計消耗約 '+R(exKcal(cur))+' kcal；每日目標不因運動增加，'+(UPG()?'但增重要注意運動後吃夠':'運動消耗是額外的熱量缺口')+'）':'無'}
 【今天喝水】${(S.days[cur]&&+S.days[cur].water)||0} ml（目標 ${waterGoal()} ml）
+【經期日（近 14 天）】${pdl||'無'}（水分變化會影響體重；經期前後體重短期上升，不要直接歸因於飲食）
 【近 14 天體重】${ws||'無'}
 請依序輸出（純文字，不要用 Markdown 符號如 # 或 **，每段開頭用一個 emoji，段落間空一行，全文 350 字內）：
 ${S._hiPick?'全文第一句一定要用「'+S._hiPick.replace(/[`$\\]/g,'')+'」開頭打招呼（照寫，不要改字），接著再進入內容。\n':''}1. 今天整體評價（一兩句，點出做得好與最需要注意的一件事）
@@ -750,6 +752,7 @@ function setTab(n){TAB=n;[1,2,3].forEach(i=>{$('v'+i).hidden=i!==n;$('t'+i).clas
 $('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
 $('wtSave').onclick=()=>{const v=parseFloat($('wt').value);dayOf().w=isFinite(v)&&v>0?Math.round(v*100)/100:null;saveDay();render()};
 $('wt').onkeydown=e=>{if(e.key==='Enter')$('wtSave').click()};
+$('pd').onchange=()=>{dayOf().p=$('pd').checked||undefined;saveDay();render()};
 
 // add food
 const F=()=>[...document.querySelectorAll('#add [data-k]')];
