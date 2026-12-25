@@ -134,6 +134,14 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
       <div class="row"><input type="number" id="wt" step="0.01" placeholder="今日體重 (kg)"><label class="mu" style="white-space:nowrap;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pd" style="width:auto">🩸經期</label><button id="wtSave" class="pri">記錄</button></div>
       <div id="wchart" style="margin-top:10px"></div>
     </div>
+    <div class="card" id="pdcard">
+      <div class="wh"><h2>🩸 經期紀錄</h2><button class="fl" id="pdTg">展開補登</button></div>
+      <div id="pdBox" hidden>
+        <div class="mu" style="margin:4px 0 6px">補登以前的經期：選開始與結束日，按「標記」會把中間每一天都標成經期；選錯可按「清除」。</div>
+        <div class="row" style="flex-wrap:wrap"><label class="mu">開始<input type="date" id="pdS" style="width:auto"></label><label class="mu">結束<input type="date" id="pdE" style="width:auto"></label><button id="pdAdd" class="pri">標記</button><button id="pdDel">清除</button></div>
+      </div>
+      <div id="pdList" class="mu" style="margin-top:6px;line-height:1.7"></div>
+    </div>
     <div class="card" id="ibc"></div>
     <div class="card" id="scard" hidden></div>
     <div class="card" id="gcard" hidden></div>
@@ -447,7 +455,7 @@ function render(){
   $('eqT').textContent=T.kcal;$('eqF').textContent=Math.round(tot.kcal);$('eqR').textContent=rem;
   const a=$('arc');a.style.stroke=rem<0?'var(--rd)':'var(--ac)';a.setAttribute('stroke-dashoffset',301.6*(1-Math.min(1,T.kcal?tot.kcal/T.kcal:0)));
   $('mac').innerHTML=KEYS.map(([k,l,c])=>{const v=Math.round(tot[k]),t=T[k]||0;return `<div><div class="t">${l}</div><div class="trk"><i style="width:${t?Math.min(100,v/t*100):0}%;background:${v>t&&t?'var(--rd)':c}"></i></div><div class="v">${v}<span class="mu">/${t}${k==='na'?'mg':'g'}</span></div></div>`}).join('');
-  $('wt').value=d.w??'';$('pd').checked=!!d.p;chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();ibCard();eatCard();waterCard();summ();if(TAB===3)fitRender();
+  $('wt').value=d.w??'';$('pd').checked=!!d.p;pdCard();chart();wlist();pens();monthCard();startCard();goalCard();exLine();medCard();weekRep();ibCard();eatCard();waterCard();summ();if(TAB===3)fitRender();
 }
 
 let wlen=30,onlyMiss=false,wExp=false;
@@ -752,6 +760,17 @@ function setTab(n){TAB=n;[1,2,3].forEach(i=>{$('v'+i).hidden=i!==n;$('t'+i).clas
 $('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);
 $('wtSave').onclick=()=>{const v=parseFloat($('wt').value);dayOf().w=isFinite(v)&&v>0?Math.round(v*100)/100:null;saveDay();render()};
 $('wt').onkeydown=e=>{if(e.key==='Enter')$('wtSave').click()};
+function pdRange(on){const a=$('pdS').value,b=$('pdE').value||a;if(!a){toast('請選開始日期');return}
+  const s0=tms(a<=b?a:b),e0=tms(a<=b?b:a);if((e0-s0)/DAYMS>15&&!confirm('區間超過 15 天，確定嗎？'))return;let n=0;
+  for(let t=s0;t<=e0;t+=DAYMS){const d=new Date(t),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(!on&&!S.days[k])continue;const day=S.days[k]||(S.days[k]={m:{b:[],l:[],d:[],s:[],n:[]},w:null});
+    if(on)day.p=true;else delete day.p;wr('d_'+k,day);n++}
+  toast((on?'已標記 ':'已清除 ')+n+' 天');render()}
+function pdCard(){const ks=Object.keys(S.days).filter(k=>S.days[k].p).sort(),G=[];
+  ks.forEach(k=>{const g=G[G.length-1];if(g&&tms(k)-tms(g[1])<=DAYMS)g[1]=k;else G.push([k,k])});
+  $('pdList').innerHTML=G.length?'<b>最近經期</b><br>'+G.slice(-6).reverse().map(([a,b])=>`${mdd(a)}～${mdd(b)}（${Math.round((tms(b)-tms(a))/DAYMS)+1} 天）`).join('<br>')+(G.length>=2?`<br>平均週期約 ${Math.round(G.slice(1).reduce((p,g,i)=>p+(tms(g[0])-tms(G[i][0]))/DAYMS,0)/(G.length-1))} 天`:''):'還沒有經期紀錄。可勾上方「🩸經期」或展開補登。'}
+$('pdTg').onclick=()=>{const b=$('pdBox');b.hidden=!b.hidden;$('pdTg').textContent=b.hidden?'展開補登':'收合'};
+$('pdAdd').onclick=()=>pdRange(true);$('pdDel').onclick=()=>pdRange(false);
 $('pd').onchange=()=>{dayOf().p=$('pd').checked||undefined;saveDay();render()};
 
 // add food
