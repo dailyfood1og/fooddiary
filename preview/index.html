@@ -90,6 +90,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 .foods svg.mini{width:44px;height:44px}
 
 #toast{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;max-width:500px;margin:0 auto;background:#23352c;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px}
+details[data-fold] summary::-webkit-details-marker{display:none}
 #defD summary::-webkit-details-marker{display:none}
 </style>
 </head>
@@ -552,6 +553,10 @@ const penList=()=>(S.priv&&S.priv.pens)||[];
 function hasMed(){return !!(penList().length||(S.med&&S.med.start))}
 function addD(k,n){const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function injs(s,e){const out=[],d=new Date(s+'T00:00:00'),end=new Date(e+'T00:00:00');while(d.getDay()!==3)d.setDate(d.getDate()+1);for(;d<=end;d.setDate(d.getDate()+7))out.push(iso(d));return out}
+// ===== 收合卡片（記住每張卡片的開關） =====
+function foldOpen(id){try{return localStorage.getItem('fold_'+id)==='1'}catch(e){return false}}
+function fold(id,title,brief,body){const o=foldOpen(id);return `<details data-fold="${id}"${o?' open':''}><summary style="cursor:pointer;list-style:none"><div class="wh"><h2 style="margin:0">${title}</h2><span class="mu" style="font-size:13px">${brief}　<span class="farr">${o?'▲':'▼'}</span></span></div></summary>${body}</details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.fold)return;try{localStorage.setItem('fold_'+d.dataset.fold,d.open?'1':'')}catch(x){}const a=d.querySelector('.farr');if(a)a.textContent=d.open?'▲':'▼'},true);
 function pens(){
   const el=$('pcard'),all=Object.entries(S.days).filter(([k,v])=>v.w).sort((a,b)=>a[0]<b[0]?-1:1);
   if(!all.length||!penList().length){el.hidden=true;return}el.hidden=false;
@@ -570,7 +575,7 @@ function pens(){
     <div style="font-size:18px;margin-top:2px">整隻針（8 次）共 ${sg(ch)}</div><div class="mu" style="margin-top:2px">${money}</div></div>`}).join('');
   const tot=first&&lastE&&lastE[0]>first[0]?r2(lastE[1]-first[1]):null;
   const total=`<div style="padding:10px 12px;border-radius:14px;background:var(--ac2);margin-top:4px"><div class="mu">${penList().length}隻針合計${first&&lastE?`（${md(first[0])} → ${md(lastE[0])}）`:''}</div><div style="font-size:18px">${sg(tot)}</div><div class="mu">總費用 ${tc.toLocaleString()} 元${tot!=null&&tot<0&&tc>0?`・約每減 1 kg ${Math.round(tc/Math.abs(tot)).toLocaleString()} 元`:''}</div></div>`;
-  el.innerHTML=`<div class="wh"><h2>💉 每隻針成效與費用</h2></div>${blocks}${total}<div class="mu" style="margin-top:8px;line-height:1.5">減重＝針劑起始日體重 − 結束日體重（取前後 3 天內最接近的紀錄；進行中的針以最新紀錄計）；施打日以週三計，每隻 8 次，施打費依設定逐次加計。</div>`}
+  el.innerHTML=fold('pens','💉 每隻針成效與費用',`${penList().length} 隻・${tot!=null?(tot<0?'減 '+Math.abs(tot)+' kg':'+'+tot+' kg')+'・':''}${tc.toLocaleString()} 元`,`${blocks}${total}<div class="mu" style="margin-top:8px;line-height:1.5">減重＝針劑起始日體重 − 結束日體重（取前後 3 天內最接近的紀錄；進行中的針以最新紀錄計）；施打日以週三計，每隻 8 次，施打費依設定逐次加計。</div>`)}
 
 // ===== 目標進度／停滯期提醒／今日總結／最近吃過 =====
 let NOEAT=/(?!)/;
@@ -921,7 +926,7 @@ function fitRender(){
   <div style="margin-top:10px"><b style="font-size:14px">各部位組數</b>${PARTS.map(p=>`<div style="display:grid;grid-template-columns:42px 1fr 40px;gap:6px;align-items:center;font-size:13px;margin-top:4px"><span>${p}</span><div class="trk" style="height:8px;margin:0"><i style="width:${W.P[p]/mx*100}%;background:var(--ac)"></i></div><span class="mu" style="text-align:right">${W.P[p]} 組</span></div>`).join('')}</div>
   <div class="row" style="margin-top:8px;gap:4px">${W.days.map(x=>`<span style="flex:1;text-align:center;font-size:12px;padding:4px 0;border-radius:8px;background:${exOf(x).length?'var(--ac)':'var(--bd)'};color:${exOf(x).length?'#fff':'var(--mu)'}">${'一二三四五六日'[(new Date(x+'T00:00:00').getDay()+6)%7]}</span>`).join('')}</div>`;
   const M=prMap(),ks=Object.keys(M).sort((a,b)=>M[b].k<M[a].k?-1:1);
-  $('exPR').innerHTML=`<div class="wh"><h2>🏆 個人最佳紀錄</h2></div>`+(ks.length?ks.map(n=>`<div class="ent"><span>${esc(n)}</span><span><b>${M[n].kg} kg</b> × ${M[n].reps}<small style="display:inline;margin-left:6px">${mdd(M[n].k)}</small></span></div>`).join(''):'<p class="mu">記錄重訓的重量後，這裡會自動顯示每個項目舉過最重的紀錄。</p>');
+  $('exPR').innerHTML=fold('pr','🏆 個人最佳紀錄',ks.length+' 個項目',(ks.length?ks.map(n=>`<div class="ent"><span>${esc(n)}</span><span><b>${M[n].kg} kg</b> × ${M[n].reps}<small style="display:inline;margin-left:6px">${mdd(M[n].k)}</small></span></div>`).join(''):'<p class="mu">記錄重訓的重量後，這裡會自動顯示每個項目舉過最重的紀錄。</p>'));
   $('exTips').innerHTML=`<div class="wh"><h2>💡 健身建議</h2></div>${fitTips().map(t=>`<div style="padding:6px 0;border-top:1px solid var(--bd);line-height:1.55">${t}</div>`).join('')}`}
 function dayTot(k){const d=S.days[k],t={kcal:0,p:0};if(d&&d.m)MEALS.forEach(([m])=>(d.m[m]||[]).forEach(e=>{t.kcal+=+e.kcal||0;t.p+=+e.p||0}));return t}
 function fitTips(){const L=exOf(cur),T=S.targets,W=weekStat(cur),out=[],R=Math.round,ft=dayTot(cur);
