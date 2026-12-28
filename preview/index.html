@@ -90,6 +90,7 @@ button.fl.on{background:var(--ac2);color:var(--ac);font-weight:600}
 .foods svg.mini{width:44px;height:44px}
 
 #toast{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;max-width:500px;margin:0 auto;background:#23352c;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px}
+#defD summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -1161,7 +1162,8 @@ function ibCard(){const el=$('ibc');if(!el)return;const L=ibList(),r=L[L.length-
   $('ibAdd').onclick=()=>ibOpen();el.querySelectorAll('[data-d]').forEach(n=>n.onclick=()=>ibOpen(n.dataset.d));
   if($('ibUse'))$('ibUse').onclick=()=>{if(!confirm('把目標改成「'+MDL[sg.g]+'」？\n顏色、建議和 AI 總結會跟著改。每日推薦量可以到設定按「依資料計算」重新算。'))return;S.mode=sg.g;wr('settings',{targets:S.targets,profile:S.profile,lang:S.lang,theme:S.theme,start:S.start,mode:S.mode,hi:S.hi,water:S.water||0});render();toast('目標已改成「'+MDL[sg.g]+'」，記得到設定重新計算推薦量')}}
 // ===== 基礎代謝與熱量缺口 =====
-var NEAT=1.2; // 日常活動係數（不含運動；運動消耗另外加上）
+var NEAT=1.2;
+var defOpen=false;try{defOpen=localStorage.getItem('defOpen')==='1'}catch(e){} // 日常活動係數（不含運動；運動消耗另外加上）
 function bmrAt(k){const A=ibList().filter(x=>+x.bmr>0),L=A.filter(x=>x.d<=k),r=L.length?L[L.length-1]:A[0];
   if(r)return{v:+r.bmr,src:'InBody '+mdd(r.d)};const P=S.profile||{},w=bwAt(k),h=+P.H,a=+P.Age;if(!(w>0&&h>0&&a>0))return null;
   return{v:Math.round(10*w+6.25*h-5*a+(P.Sex==='m'?5:-161)),src:'公式估算'}}
@@ -1177,12 +1179,13 @@ function defCard(){const el=$('defc');if(!el)return;const b=bmrAt(cur),L=ibList(
   const sum=rows.reduce((a,[,D])=>a+D.gap,0),avg=rows.length?Math.round(sum/rows.length):0;
   const ws=rows.map(([k])=>S.days[k]&&+S.days[k].w>0?+S.days[k].w:null).filter(x=>x);const act=ws.length>1?R(ws[ws.length-1]-ws[0]):null;
   const hist=L.length>1?L.map(x=>mdd(x.d)+' '+x.bmr).join(' → '):'';
-  el.innerHTML=`<h2>🔥 基礎代謝與熱量缺口</h2>
+  el.innerHTML=`<details id="defD"${defOpen?' open':''}><summary style="cursor:pointer;list-style:none"><div class="wh"><h2 style="margin:0">🔥 基礎代謝與熱量缺口</h2><span class="mu" style="font-size:13px">${b.v} kcal・平均缺口 ${avg}　<span id="defArr">${defOpen?'▲':'▼'}</span></span></div></summary>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:var(--ac2);border-radius:12px;padding:8px"><div class="mu" style="font-size:12px">基礎代謝（${esc(b.src)}）</div><b style="font-size:17px">${b.v} kcal</b></div><div style="background:var(--ac2);border-radius:12px;padding:8px"><div class="mu" style="font-size:12px">近 ${rows.length} 天平均缺口</div><b style="font-size:17px;color:${avg>=0?'var(--ac)':'var(--rd)'}">${avg} kcal</b></div></div>
   ${hist?`<div class="mu" style="font-size:12px;margin-top:6px">基礎代謝變化：${hist}</div>`:''}
   ${rows.length?`<div style="margin-top:8px;font-size:13px">${rows.map(([k,D])=>`<div class="ent"><span>${mdd(k)}</span><span class="mu">吃 ${D.inn}・耗 ${D.out}・缺口 <b style="color:${D.gap>=0?'var(--ac)':'var(--rd)'}">${D.gap}</b></span></div>`).join('')}</div>
   <div class="mu" style="margin-top:6px;line-height:1.55">累計缺口 ${sum} kcal，理論上約減 ${R(sum/7700)} kg 脂肪${act!=null?`；實際體重變化 ${act>0?'+':''}${act} kg（短期會受水分、經期、鈉影響）`:''}。</div>`:'<p class="mu">有飲食紀錄的日子會顯示每天的缺口。</p>'}
-  <div class="mu" style="font-size:12px;margin-top:6px">總消耗 = 基礎代謝 × ${NEAT}（日常活動，不含運動）＋ 運動消耗。只記錄了部分餐點的日子，缺口會偏大。</div>`}
+  <div class="mu" style="font-size:12px;margin-top:6px">總消耗 = 基礎代謝 × ${NEAT}（日常活動，不含運動）＋ 運動消耗。只記錄了部分餐點的日子，缺口會偏大。</div></details>`;
+  $('defD').ontoggle=()=>{defOpen=$('defD').open;$('defArr').textContent=defOpen?'▲':'▼';try{localStorage.setItem('defOpen',defOpen?'1':'')}catch(e){}}}
 const IBF=[['ibW','w'],['ibSmm','smm'],['ibBfm','bfm'],['ibPbf','pbf'],['ibBmi','bmi'],['ibVfl','vfl'],['ibBmr','bmr']];
 let ibEdit=null;
 function ibOpen(d){ibEdit=d||null;const r=d?(S.ib||[]).find(x=>x.d===d):null;$('ibD').value=r?r.d:iso(new Date());IBF.forEach(([id,k])=>$(id).value=r&&r[k]!=null?r[k]:'');
