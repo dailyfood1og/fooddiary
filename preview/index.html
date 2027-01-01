@@ -909,7 +909,11 @@ const PFIX={'腹部前驅':'核心','臉拉':'肩','直立划船':'肩','leg ext
 const P2={'深蹲':'臀','硬舉':'腿','臥推':'手臂','上斜臥推':'肩','划船':'手臂','肩推':'手臂','腿推':'臀','引體向上':'手臂','滑輪下拉':'手臂','臀推':'腿','羅馬尼亞硬舉':'腿','弓箭步':'臀',
  '臉拉':'背','直立划船':'背','背部伸展':'臀','後三角肌（Rera Daly)':'肩','Hip adductor(髖內收肌群)':'腿','Low Back(下背訓練)':'臀','Seated Row(坐式划船機)':'手臂','反向飛鳥':'背','坐姿划船':'手臂','保加利亞分腿蹲':'臀','前蹲舉':'臀','高腳杯深蹲':'臀','哈克深蹲':'臀','早安體前屈':'臀','登階':'臀','伏地挺身':'手臂','雙槓撐體':'手臂'};
 const part2Of=n=>{const ov=(fitD().ov||{})[n];if(ov&&ov.part2!==undefined)return ov.part2;const c=fitD().custom.find(x=>x.name===n);if(c&&c.part2!==undefined)return c.part2;return P2[n]||''};
-const partsTxt=e=>{const p=e.part||partOf(e.name),q=e.part2!==undefined?e.part2:part2Of(e.name);return [p,q&&q!==p?q:''].filter(Boolean).join('・')};
+// 舊紀錄部位存成預設的「胸」但動作其實是別的部位時，顯示與統計用正確部位（紀錄本身不改）
+function knownPart(n){const ov=(fitD().ov||{})[n];if(ov&&ov.part)return ov.part;if(PFIX[n])return PFIX[n];const f=STRL.find(x=>x[0]===n);if(f)return f[1];
+  let h=null;try{h=HV.find(x=>x[1]===n)||(!hasZh(n)&&HV.find(([r])=>r.test(n.toLowerCase())))}catch(_){}if(h&&h[2])return h[2];const c=fitD().custom.find(x=>x.name===n);return c&&c.part?c.part:''}
+const partE=e=>{const k=knownPart(e.name);if(e.part&&!(e.part==='胸'&&k&&k!=='胸'))return e.part;return k||e.part||partOf(e.name)};
+const partsTxt=e=>{const p=partE(e),q=e.part2!==undefined?e.part2:part2Of(e.name);return [p,q&&q!==p?q:''].filter(Boolean).join('・')};
 const hasZh=t=>/[\u3400-\u9fff]/.test(t),hasEn=t=>/[A-Za-z]/.test(t);
 const tCase=t=>t.replace(/\b[a-z]/g,c=>c.toUpperCase());
 function exLabel(n){const c=fitD().custom.find(x=>x.name===n),ov=(fitD().ov||{})[n]||{};let zh=n,en='';
@@ -943,7 +947,7 @@ function lastOf(name,before){const ks=Object.keys(S.days).filter(k=>k<before).so
 function prMap(skipKey,skipIdx){const M={};Object.keys(S.days).forEach(k=>exOf(k).forEach((e,i)=>{if(e.type!=='str'||(k===skipKey&&i===skipIdx))return;(e.sets||[]).forEach(x=>{const kg=+x.kg||0;if(kg>0&&(!M[e.name]||kg>M[e.name].kg||(kg===M[e.name].kg&&(+x.reps||0)>M[e.name].reps)))M[e.name]={kg,reps:+x.reps||0,k}})}));return M}
 const monOf=k=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
 function weekStat(k){const m=monOf(k),days=[...Array(7)].map((_,i)=>addD(m,i));let dn=0,amin=0,kc=0,sets=0;const P={};PARTS.forEach(p=>P[p]=0);const prs=[];
-  days.forEach(x=>{const L=exOf(x);if(L.length)dn++;L.forEach(e=>{kc+=kcalOf(e,x);if(e.type==='str'){const n=(e.sets||[]).length;sets+=n;const p=e.part||partOf(e.name);if(p)P[p]=(P[p]||0)+n;const q=e.part2!==undefined?e.part2:part2Of(e.name);if(q&&q!==p)P[q]=(P[q]||0)+n}else amin+=+e.min||0})});
+  days.forEach(x=>{const L=exOf(x);if(L.length)dn++;L.forEach(e=>{kc+=kcalOf(e,x);if(e.type==='str'){const n=(e.sets||[]).length;sets+=n;const p=partE(e);if(p)P[p]=(P[p]||0)+n;const q=e.part2!==undefined?e.part2:part2Of(e.name);if(q&&q!==p)P[q]=(P[q]||0)+n}else amin+=+e.min||0})});
   return{m,days,dn,amin,kc,sets,P}}
 let exEdit=null,exType='aero';
 function fitRender(){
@@ -1029,7 +1033,7 @@ function exOpen(type,i){exType=type;exEdit=i==null?null:{i};const e=i==null?null
   if(e){if(e.type==='str'){(e.sets||[]).forEach(x=>setRow(x.kg,x.reps));$('exMin2').value=e.min||'';$('exKcal2').value=e.kcal||'';if(e.part)$('exPart').value=e.part}
     else{$('exMin').value=e.min||'';$('exKcal').value=e.kcal||'';$('exInc').value=e.inc??'';$('exSpd').value=e.spd||'';$('exReps').value=e.reps||'';$('exSets').value=e.sets||''}}
   if(type==='str'&&!$('setRows').children.length)setRow();
-  if(e)exEdit._k=e.name;exShowType();if(e&&e.part)$('exPart').value=e.part;if(e&&e.type==='str')$('exPart2').value=e.part2!==undefined?e.part2:part2Of(e.name);$('exKcal').placeholder='';$('exKcal2').placeholder='';exEst();$('exDlg').showModal()}
+  if(e)exEdit._k=e.name;exShowType();if(e&&e.type==='str')$('exPart').value=partE(e);if(e&&e.type==='str')$('exPart2').value=e.part2!==undefined?e.part2:part2Of(e.name);$('exKcal').placeholder='';$('exKcal2').placeholder='';exEst();$('exDlg').showModal()}
 $('exAddA').onclick=()=>exOpen('aero');$('exAddS').onclick=()=>exOpen('str');$('exX').onclick=()=>$('exDlg').close();
 $('exTA').onclick=()=>{exType='aero';exShowType()};$('exTS').onclick=()=>{exType='str';if(!$('setRows').children.length)setRow();exShowType()};
 $('exN').oninput=()=>{exPick();exEst()};
