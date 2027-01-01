@@ -921,6 +921,7 @@ function exLabel(n){const c=fitD().custom.find(x=>x.name===n),ov=(fitD().ov||{})
   if(ov.en!=null&&ov.en!=='')en=ov.en;else if(c&&c.en)en=c.en;
   if(en.trim().toLowerCase()==='rera daly')en='Rear Delt';
   return{zh:zh||n,en}}
+const exDisp=n=>{const L=exLabel(n);return L.en?L.en+'('+L.zh+')':L.zh};
 const exHidden=n=>(fitD().hide||[]).includes(n);
 const exOf=k=>{const d=S.days[k];return d&&Array.isArray(d.ex)?d.ex:[]};
 const MET={'快走':4.3,'跑步':9.8,'飛輪':7,'橢圓機':5,'划船機':7,'游泳':6,'跳繩':11,'爬樓梯機':9,'有氧課程':6.5,'上坡走':6,'波比跳':8};
@@ -950,7 +951,7 @@ function fitRender(){
   if(!L.length)box.innerHTML='<p class="mu">這一天還沒有運動紀錄。</p>';
   L.forEach((e,i)=>{const w=document.createElement('div');w.className='sw';const r=document.createElement('div');r.className='ent';
     const ei=document.createElement('span');ei.className='ei';ei.textContent=e.type==='str'?'🏋️':'🏃';
-    const a=document.createElement('div');a.style.flex='1';const n=document.createElement('div');n.textContent=e.name+(e.type==='str'&&partsTxt(e)?'（'+partsTxt(e)+'）':'');{const en=exLabel(e.name).en;if(en&&!e.name.toLowerCase().includes(en.toLowerCase())){const q=document.createElement('span');q.className='mu';q.style.cssText='font-size:12px;margin-left:6px';q.textContent=en;n.append(q)}}const sm=document.createElement('small');sm.textContent=exDesc(e);a.append(n,sm);
+    const a=document.createElement('div');a.style.flex='1';const n=document.createElement('div');n.textContent=exDisp(e.name);if(e.type==='str'&&partsTxt(e)){const q=document.createElement('span');q.className='mu';q.style.cssText='font-size:12px;margin-left:6px';q.textContent=partsTxt(e);n.append(q)}const sm=document.createElement('small');sm.textContent=exDesc(e);a.append(n,sm);
     const kk=document.createElement('span');kk.className='k';{const ev=+e.kcal>0?null:estKcal(e,cur);kk.innerHTML=+e.kcal>0?Math.round(e.kcal)+' kcal':ev?'約 '+ev+' kcal<small style="display:block;text-align:right;font-weight:400">估算</small>':''}
     const x=document.createElement('button');x.className='del';x.textContent='刪除';x.onclick=()=>{L.splice(i,1);saveDay();render()};
     r.append(ei,a,kk);r.style.cursor='pointer';w.append(x,r);swipe(r,()=>exOpen(e.type,i));box.append(w)});
@@ -963,7 +964,7 @@ function fitRender(){
   <div style="margin-top:10px"><b style="font-size:14px">各部位組數</b>${PARTS.map(p=>`<div style="display:grid;grid-template-columns:42px 1fr 40px;gap:6px;align-items:center;font-size:13px;margin-top:4px"><span>${p}</span><div class="trk" style="height:8px;margin:0"><i style="width:${W.P[p]/mx*100}%;background:var(--ac)"></i></div><span class="mu" style="text-align:right">${W.P[p]} 組</span></div>`).join('')}</div>
   <div class="row" style="margin-top:8px;gap:4px">${W.days.map(x=>`<span style="flex:1;text-align:center;font-size:12px;padding:4px 0;border-radius:8px;background:${exOf(x).length?'var(--ac)':'var(--bd)'};color:${exOf(x).length?'#fff':'var(--mu)'}">${'一二三四五六日'[(new Date(x+'T00:00:00').getDay()+6)%7]}</span>`).join('')}</div>`;
   const M=prMap(),ks=Object.keys(M).sort((a,b)=>M[b].k<M[a].k?-1:1);
-  $('exPR').innerHTML=fold('pr','🏆 個人最佳紀錄',ks.length+' 個項目',(ks.length?ks.map(n=>`<div class="ent"><span>${esc(n)}</span><span><b>${M[n].kg} kg</b> × ${M[n].reps}<small style="display:inline;margin-left:6px">${mdd(M[n].k)}</small></span></div>`).join(''):'<p class="mu">記錄重訓的重量後，這裡會自動顯示每個項目舉過最重的紀錄。</p>'));
+  $('exPR').innerHTML=fold('pr','🏆 個人最佳紀錄',ks.length+' 個項目',(ks.length?ks.map(n=>`<div class="ent"><span>${esc(exDisp(n))}</span><span><b>${M[n].kg} kg</b> × ${M[n].reps}<small style="display:inline;margin-left:6px">${mdd(M[n].k)}</small></span></div>`).join(''):'<p class="mu">記錄重訓的重量後，這裡會自動顯示每個項目舉過最重的紀錄。</p>'));
   $('exTips').innerHTML=`<div class="wh"><h2>💡 健身建議</h2></div>${fitTips().map(t=>`<div style="padding:6px 0;border-top:1px solid var(--bd);line-height:1.55">${t}</div>`).join('')}`}
 function dayTot(k){const d=S.days[k],t={kcal:0,p:0};if(d&&d.m)MEALS.forEach(([m])=>(d.m[m]||[]).forEach(e=>{t.kcal+=+e.kcal||0;t.p+=+e.p||0}));return t}
 function fitTips(){const L=exOf(cur),T=S.targets,W=weekStat(cur),out=[],R=Math.round,ft=dayTot(cur);
@@ -974,7 +975,7 @@ function fitTips(){const L=exOf(cur),T=S.targets,W=weekStat(cur),out=[],R=Math.r
   if(hasA&&L.some(e=>isTM(e.name)&&+e.inc>=10))out.push('⛰️ 坡度 10% 以上的上坡走，膝蓋和小腿負擔較大，練完記得伸展小腿和大腿前側。');
   if(W.sets>0){const miss=PARTS.filter(p=>p!=='核心'&&!W.P[p]);if(miss.length&&miss.length<6)out.push('🧩 這週還沒練到：'+miss.join('、')+'。下一次重訓可以安排進去，全身比較平均。')}
   const prev=weekStat(addD(W.m,-1));if(W.dn&&prev.dn)out.push(W.dn>=prev.dn?`📈 本週已運動 ${W.dn} 天（上週 ${prev.dn} 天），保持節奏！`:`📅 本週目前 ${W.dn} 天，上週是 ${prev.dn} 天。`);
-  const M=prMap(),nw=Object.keys(M).filter(n=>M[n].k>=W.m);if(nw.length)out.push('🏆 本週破紀錄：'+nw.map(n=>esc(n)+' '+M[n].kg+'kg').join('、'));
+  const M=prMap(),nw=Object.keys(M).filter(n=>M[n].k>=W.m);if(nw.length)out.push('🏆 本週破紀錄：'+nw.map(n=>esc(exDisp(n))+' '+M[n].kg+'kg').join('、'));
   return out.length?out:['記錄運動後，這裡會依你的紀錄給建議。']}
 function chipList(){const c=fitD().custom.filter(x=>x.type===exType).map(x=>x.name);return (exType==='str'?[...STRL.map(x=>x[0]),...c.filter(n=>!STRL.some(x=>x[0]===n))]:[...AERO,...c.filter(n=>!AERO.includes(n))]).filter(n=>!exHidden(n))}
 function setRow(kg,reps){const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:40px 1fr 1fr 32px;gap:6px;align-items:center;margin-top:4px';
@@ -985,8 +986,7 @@ function chipGroups(){const names=[...STRL.map(x=>x[0]),...fitD().custom.filter(
   const G={};PARTS.forEach(p=>G[p]=[]);G['其他']=[];const G2={};names.forEach(n=>{const p=partOf(n)||'其他',q=part2Of(n);(G[p]||(G[p]=[])).push(n);if(q&&q!==p)(G2[q]||(G2[q]=[])).push(n)});
   Object.keys(G2).forEach(p=>{G[p]=[...(G[p]||[]),...G2[p].map(n=>({n,sec:1}))]});
   return Object.keys(G).filter(p=>G[p].length).map(p=>[p,G[p]])}
-function chipBtn(n,sec){const b=document.createElement('button');b.type='button';const L=exLabel(n);b.textContent=L.zh;if(sec){b.style.borderStyle='dashed';b.style.opacity='.85';b.title='第二部位'}if(L.en){const s=document.createElement('small');s.textContent=L.en;b.append(s)}
-  b.onclick=()=>{if(b._lp){b._lp=0;return}$('exN').value=n;exPick()};longPress(b,()=>{b._lp=1;mgOpen(n)});return b}
+function chipBtn(n,sec){const b=document.createElement('button');b.type='button';const L=exLabel(n);b.textContent=exDisp(n);if(sec){b.style.borderStyle='dashed';b.style.opacity='.85';b.title='第二部位'}b.onclick=()=>{if(b._lp){b._lp=0;return}$('exN').value=n;exPick()};longPress(b,()=>{b._lp=1;mgOpen(n)});return b}
 function longPress(el,fn){let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
   const go=(x,y)=>{stop();x0=x;y0=y;el._lp=0;t=setTimeout(()=>{t=null;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}fn()},550)};
   el.addEventListener('touchstart',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
@@ -995,7 +995,7 @@ function longPress(el,fn){let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t
   el.addEventListener('mousedown',e=>{if(e.button===0&&!('ontouchstart' in window))go(e.clientX,e.clientY)});
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 let mgName=null;
-function mgOpen(n){mgName=n;const L=exLabel(n),isStr=exType==='str';$('mgN').textContent=L.zh+(L.zh!==n?'（'+n+'）':'');
+function mgOpen(n){mgName=n;const L=exLabel(n),isStr=exType==='str';$('mgN').textContent=exDisp(n);
   $('mgEn').value=L.en;$('mgPL').hidden=!isStr;$('mgP').innerHTML=PARTS.map(p=>`<option>${p}</option>`).join('');$('mgP2').innerHTML='<option value="">（無）</option>'+PARTS.map(p=>`<option>${p}</option>`).join('');if(isStr){$('mgP').value=partOf(n)||'胸';$('mgP2').value=part2Of(n)}$('mgDlg').showModal()}
 $('mgX').onclick=()=>$('mgDlg').close();
 $('mgOk').onclick=()=>{const n=mgName,F=fitD(),en=$('mgEn').value.trim(),c=F.custom.find(x=>x.name===n&&x.type===exType);
