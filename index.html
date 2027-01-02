@@ -235,7 +235,8 @@ details[data-fold] summary::-webkit-details-marker{display:none}
   <div class="tabs" style="margin:8px 0"><button id="exTA" class="on">🏃 有氧</button><button id="exTS">🏋️ 重訓</button></div>
   <div class="chips" id="exChips" style="flex-wrap:wrap"></div>
   <div class="mu" style="font-size:12px;margin-top:2px">💡 長按項目可以刪除，或修改英文名稱、部位；虛線框＝這個動作的第二部位</div>
-  <div class="row" style="margin:6px 0"><input id="exN" placeholder="項目名稱（可自行輸入）"><select id="exPart" style="width:auto"></select><select id="exPart2" style="width:auto" title="第二部位"></select></div>
+  <div class="row" style="margin:6px 0"><input id="exN" placeholder="打幾個字找項目，或自行輸入" autocomplete="off" autocorrect="off"><select id="exPart" style="width:auto"></select><select id="exPart2" style="width:auto" title="第二部位"></select></div>
+  <div id="exSug" class="favs" hidden></div>
   <input id="exEn" placeholder="英文名稱（選填，例如 Seated Row）" style="margin-bottom:6px">
   <div class="mu" id="exLast" style="margin-bottom:6px"></div>
   <div id="exAero" class="g">
@@ -990,7 +991,7 @@ function chipGroups(){const names=[...STRL.map(x=>x[0]),...fitD().custom.filter(
   const G={};PARTS.forEach(p=>G[p]=[]);G['其他']=[];const G2={};names.forEach(n=>{const p=partOf(n)||'其他',q=part2Of(n);(G[p]||(G[p]=[])).push(n);if(q&&q!==p)(G2[q]||(G2[q]=[])).push(n)});
   Object.keys(G2).forEach(p=>{G[p]=[...(G[p]||[]),...G2[p].map(n=>({n,sec:1}))]});
   return Object.keys(G).filter(p=>G[p].length).map(p=>[p,G[p]])}
-function chipBtn(n,sec){const b=document.createElement('button');b.type='button';const L=exLabel(n);b.textContent=exDisp(n);if(sec){b.style.borderStyle='dashed';b.style.opacity='.85';b.title='第二部位'}b.onclick=()=>{if(b._lp){b._lp=0;return}$('exN').value=n;exPick()};longPress(b,()=>{b._lp=1;mgOpen(n)});return b}
+function chipBtn(n,sec){const b=document.createElement('button');b.type='button';const L=exLabel(n);b.textContent=exDisp(n);if(sec){b.style.borderStyle='dashed';b.style.opacity='.85';b.title='第二部位'}b.onclick=()=>{if(b._lp){b._lp=0;return}$('exN').value=n;$('exSug').hidden=true;exPick()};longPress(b,()=>{b._lp=1;mgOpen(n)});return b}
 function longPress(el,fn){let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
   const go=(x,y)=>{stop();x0=x;y0=y;el._lp=0;t=setTimeout(()=>{t=null;try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}fn()},550)};
   el.addEventListener('touchstart',e=>go(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
@@ -1012,7 +1013,7 @@ $('mgDel').onclick=()=>{const n=mgName,F=fitD(),L=exLabel(n);if(!confirm('確定
   if(i>=0)F.custom.splice(i,1);
   if(exType==='str'?STRL.some(x=>x[0]===n):AERO.includes(n)){F.hide=F.hide||[];if(!F.hide.includes(n))F.hide.push(n)}
   wr('fit',F);$('mgDlg').close();if($('exN').value===n)$('exN').value='';exShowType();toast('已刪除「'+L.zh+'」')};
-function exShowType(){$('exTA').className=exType==='aero'?'on':'';$('exTS').className=exType==='str'?'on':'';$('exAero').hidden=exType!=='aero';$('exStr').hidden=exType!=='str';$('exPart').hidden=exType!=='str';$('exPart2').hidden=exType!=='str';
+function exShowType(){$('exSug').hidden=true;$('exTA').className=exType==='aero'?'on':'';$('exTS').className=exType==='str'?'on':'';$('exAero').hidden=exType!=='aero';$('exStr').hidden=exType!=='str';$('exPart').hidden=exType!=='str';$('exPart2').hidden=exType!=='str';
   $('exChips').innerHTML='';
   if(exType==='str'){chipGroups().forEach(([p,ns])=>{const d=document.createElement('details');d.style.cssText='width:100%;margin:4px 0';const s=document.createElement('summary');s.textContent=p+'（'+ns.length+' 項）';s.style.cssText='cursor:pointer;font-weight:600;padding:6px 0';const w=document.createElement('div');w.className='chips';w.style.flexWrap='wrap';ns.forEach(n=>w.append(typeof n==='string'?chipBtn(n):chipBtn(n.n,1)));d.append(s,w);$('exChips').append(d)})}
   else chipList().forEach(n=>$('exChips').append(chipBtn(n)));
@@ -1036,7 +1037,14 @@ function exOpen(type,i){exType=type;exEdit=i==null?null:{i};const e=i==null?null
   if(e)exEdit._k=e.name;exShowType();if(e&&e.type==='str')$('exPart').value=partE(e);if(e&&e.type==='str')$('exPart2').value=e.part2!==undefined?e.part2:part2Of(e.name);$('exKcal').placeholder='';$('exKcal2').placeholder='';exEst();$('exDlg').showModal()}
 $('exAddA').onclick=()=>exOpen('aero');$('exAddS').onclick=()=>exOpen('str');$('exX').onclick=()=>$('exDlg').close();
 $('exTA').onclick=()=>{exType='aero';exShowType()};$('exTS').onclick=()=>{exType='str';if(!$('setRows').children.length)setRow();exShowType()};
-$('exN').oninput=()=>{exPick();exEst()};
+$('exN').oninput=()=>{exPick();exEst();exSuggest()};
+// 打字時列出符合的項目（中文、英文都可搜；注音還沒選字時用已打好的字比對）
+function exSuggest(){const box=$('exSug');box.innerHTML='';const q=$('exN').value.replace(/[\u3105-\u312F\u02C7\u02CA\u02CB\u02D9]+$/,'').trim().toLowerCase();
+  const hit=q?chipList().map(n=>{const L=exLabel(n),t=[n,L.zh,L.en].map(x=>(x||'').toLowerCase());return{n,L,r:t.some(x=>x.startsWith(q))?0:t.some(x=>x.includes(q))?1:2}}).filter(x=>x.r<2&&x.n!==$('exN').value).sort((a,b)=>a.r-b.r).slice(0,8):[];
+  hit.forEach(({n,L})=>{const row=document.createElement('div');row.className='fv';const b=document.createElement('button');b.type='button';b.className='pk';
+    const t=document.createElement('b');t.textContent=L.zh||n;b.append(t);const sub=[L.en,exType==='str'?partOf(n):''].filter(Boolean).join('・');if(sub){const m=document.createElement('small');m.textContent=sub;b.append(m)}
+    b.onclick=()=>{$('exN').value=n;box.hidden=true;$('exN').blur();exPick();exEst()};row.append(b);box.append(row)});
+  box.hidden=!hit.length}
 function exEst(){const n=$('exN').value.trim();if(!n)return;const nv=id=>parseFloat($(id).value)||0;let e;
   if(exType==='str')e={type:'str',name:n,sets:[...$('setRows').children].filter(r=>r.querySelector('.sk').value||r.querySelector('.sr').value),min:nv('exMin2')};
   else e={type:'aero',name:n,min:nv('exMin'),spd:nv('exSpd'),inc:nv('exInc'),reps:nv('exReps')};
